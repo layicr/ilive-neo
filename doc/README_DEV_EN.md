@@ -8,7 +8,7 @@
 
 ---
 
-## 0. Latest Changes (2026-11-26)
+## 0. Latest Changes (2026-11-29)
 
 > This summary is the current source of truth; where later chapters differ, prefer this section.
 
@@ -17,7 +17,8 @@
 - **Songlist modal**: row-based virtualization via `@tanstack/vue-virtual`, a 150ms search debounce, and server + client protocol allow-listing (`sanitizeHref`) for songlist / video URLs (`javascript:` and similar are dropped).
 - **Book loader**: the desktop catalog title `.bk-a` changed from a fixed `128px` to a flexible `max-width: 300px`, so long titles are no longer truncated early.
 - **HTML compression**: normalized strong ETag with `If-None-Match` → 304; compressed buffers cached by the **original HTML hash** (deliberately separate from the ETag to avoid cross-user leakage); `Cache-Control: private, no-cache`; `generatedAt` is fixed at process start so hashes stay stable within one process.
-- **Tests**: 31 unit files / 447 cases and 10 E2E suites / 72 cases, all passing. See [`../test/README.md`](../test/README.md).
+- **Guestbook moderation**: messages and replies are written with `is_approved=0` (pending review); public GET only returns approved content; after a successful message post the form shows a green "Message submitted, pending review" notice.
+- **Tests**: 31 unit files / 449 cases and 10 E2E suites / 72 cases, all passing. See [`../test/README.md`](../test/README.md).
 
 ## 1. Project Overview
 
@@ -56,7 +57,7 @@ Key principles:
 | Styling | `public/css/main.css` (hand-written utilities; Google Fonts `@import` and the legacy spinner removed), Font Awesome 6.4.0 (CDN, loaded at `bodyClose`) |
 | First paint | Full-screen book-style loader (SSR-emitted + inlined critical CSS), Nitro `render:response` dynamic HTML brotli / gzip compression, system font-stack fallback |
 | SEO | Nuxt built-in `useSeoMeta` / `useHead` (multilingual hreflang / og:locale) + static `robots.txt` / `sitemap.xml` |
-| Testing | Vitest (unit tests, happy-dom, **31 files / 447 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 72 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
+| Testing | Vitest (unit tests, happy-dom, **31 files / 449 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 72 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
 
 ### Core Dependencies (package.json)
 
@@ -130,7 +131,7 @@ ilive_neo/
 │   │   ├── like.post.ts       # POST /api/like (like/unlike a concert, deduped by IP)
 │   │   ├── concerts/[id].get.ts  # GET /api/concerts/:id (single concert details + tags/images/songlist + likes/liked; the sole on-demand body source for the songlist modal)
 │   │   ├── guestbook.get.ts   # GET /api/guestbook (paginated approved messages + their replies)
-│   │   ├── guestbook.post.ts  # POST /api/guestbook (post a message, auto-approved)
+│   │   ├── guestbook.post.ts  # POST /api/guestbook (post a message, pending review)
 │   │   └── guestbook/reply.post.ts  # POST /api/guestbook/reply (post a reply, validates the parent message)
 │   ├── lib/
 │   │   ├── turso.ts           # LibSQL client singleton (file:/libsql: switching)
@@ -156,7 +157,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # Recursively generates 600px thumbnails under public/concert/ (_thumb.jpg, idempotent; npm run thumbs)
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO validation scripts (run directly via node)
 ├── test/                      # Tests
-│   ├── unit/                  # Vitest unit tests (31 files / 447 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
+│   ├── unit/                  # Vitest unit tests (31 files / 449 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
 │   ├── e2e/                   # Playwright end-to-end tests (10 suites / 72 cases, desktop/mobile projects + fixture DB seed)
 │   │   ├── book-loader.spec.ts   # Loader copy / catalog / theme first sentence / fade-out / narrow viewport
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s throttling, critical path, noscript & HTML compression semantics
@@ -227,7 +228,7 @@ useAsyncData('app-data') → GET /api/data
 localizedConcerts (computed, selects single language by currentLanguage)
 ```
 
-- Guestbook (`server/lib/guestbook.ts`): two tables — `guestbook` (messages) + `guestbook_reply` (replies). Writes set `is_approved=1` (auto-approved); a reply validates its parent message via a **single atomic `INSERT ... SELECT ... WHERE EXISTS`** (no gap between validation and insert, no orphan rows; failure returns `null` → HTTP 404) and the write endpoints read back the auto-increment id from `ResultSet.lastInsertRowid` (one round-trip). Reads return only approved content, and this page's replies are fetched in a single `IN (...)` batch (no N+1). Emails are stored but never returned; browser/OS/IP are collected server-side (`ua.ts` / `getClientIp`).
+- Guestbook (`server/lib/guestbook.ts`): two tables — `guestbook` (messages) + `guestbook_reply` (replies). Both messages and replies are written with `is_approved=0` (pending review, hidden from public reads); a reply validates its parent message via a **single atomic `INSERT ... SELECT ... WHERE EXISTS`** (no gap between validation and insert, no orphan rows; failure returns `null` → HTTP 404) and the write endpoints read back the auto-increment id from `ResultSet.lastInsertRowid` (one round-trip). Reads return only approved content, and this page's replies are fetched in a single `IN (...)` batch (no N+1). Emails are stored but never returned; browser/OS/IP are collected server-side (`ua.ts` / `getClientIp`).
 - `server/lib/turso.ts`: `getTursoClient()` lazily creates a global singleton client. Auto-switches based on `runtimeConfig.turso.databaseUrl`:
   - `libsql://xxx.turso.io` → Remote Turso (production/online, requires `NUXT_TURSO_AUTH_TOKEN`)
   - `file:./public/data/data.db` → Local SQLite (development fallback)
@@ -274,7 +275,7 @@ The bottom-right floating area of the homepage has two round buttons, both rende
 | `site_settings` | Site settings (e.g. `site_url`, takes precedence over env vars) |
 | `site_seo_i18n` | Site SEO multilingual (`site_title` / `site_description` / `site_keywords`, etc.) |
 | `guestbook` | Guestbook messages (`nickname` + `email` + `content` + server-collected `browser`/`os`/`user_agent`/`ip` + `is_approved`) |
-| `guestbook_reply` | Guestbook replies (`guestbook_id` FK cascade delete + `nickname` + optional `email` + `content` + server-collected fields + `is_approved`) |
+| `guestbook_reply` | Guestbook replies (linked to `guestbook_id`; soft delete via `is_approved=2`, validity enforced by the atomic parent check + `nickname` + optional `email` + `content` + server-collected fields + `is_approved`) |
 
 All translatable fields are unified as **`*_i18n` JSON columns**, shaped like `{"zh-CN":"…","en":"…","zh-Hant":"…"}` (parsed by `parseI18n`; `zh-CN` is the base language, missing languages fall back at the UI layer; legacy `ja`/`ko` keys from old databases are not shown). `team_i18n` uses the same shape, but each locale value is a member list separated by `、`; a solo artist's value is the artist itself. `location` is split into four segments `country/province/city/venue` and reassembled per language as **`Country · Province · City · Venue`** during mapping (`mappers.ts`'s `joinLocation` / `mapLocationDetail`, empty segments auto-omitted, no cross-language fallback).
 
@@ -361,7 +362,7 @@ npm run preview    # Preview production build
 node .output/server/index.mjs  # Start the production build directly (use PORT, e.g. $env:PORT='3100')
 npm run generate   # Generate static site (SSG)
 npm run db:seed    # Initialize local empty database (DROP + CREATE, ⚠️ destructive)
-npm run test       # Run unit tests (vitest run, 31 files / 447 cases)
+npm run test       # Run unit tests (vitest run, 31 files / 449 cases)
 npm run test:watch # Run tests in watch mode
 npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 72 cases; seeds the fixture DB and boots an isolated dev server)
 npx playwright test --list     # List cases only, to verify suite / case counts
@@ -381,8 +382,8 @@ npm run thumbs     # Generate missing thumbnails under public/concert/ (_thumb.j
 | GET | `/api/concerts/:id` | Single concert details (incl. tags/images/songlist and `likes` / `liked`), 400 for invalid id, 404 for not found; also the frontend songlist modal's **on-demand body source** |
 | POST | `/api/like` | Like/unlike a concert (body `{ id }`, deduped by IP, togglable); returns `{ id, likes, liked }`; 400 / 404 on errors |
 | GET | `/api/guestbook` | Paginated approved messages + their approved replies (`?page=` / `?pageSize=`, default 9, max 50) |
-| POST | `/api/guestbook` | Post a message (body `{ nickname, email, content }`, auto-approved on submit); returns `{ id, ok }`; 400 on invalid/over-length fields, 429 when rate-limited |
-| POST | `/api/guestbook/reply` | Post a reply (body `{ guestbookId, nickname, content, email? }`, email optional); 404 when the parent message is missing/unapproved |
+| POST | `/api/guestbook` | Post a message (body `{ nickname, email, content }`, pending review with `is_approved=0`); returns `{ id, ok }`; 400 on invalid/over-length fields, 429 when rate-limited |
+| POST | `/api/guestbook/reply` | Post a reply (body `{ guestbookId, nickname, content, email? }`, email optional, pending review with `is_approved=0`); 404 when the parent message is missing/unapproved |
 
 > Like counts ride along with `/api/data` (no extra GET). To avoid leaking a per-IP `liked` flag through the shared
 > cache, `/api/data` is split into a cached shared layer (counts included) plus a non-cached per-IP merge layer, and
@@ -537,7 +538,7 @@ The ticket modal originally rendered all cards at once in a multi-column Grid, s
 - **Environment variables must use the `NUXT_` prefix**; the `TURSO_` prefix may not be readable during config evaluation.
 - **Remote Turso skips database creation in `init-db.ts`**, avoiding accidentally creating local empty database files.
 - `concert_likes` now has an index `idx_concert_likes_ip` (speeds up per-IP like-set/count lookups). **Existing local databases** must manually run `CREATE INDEX IF NOT EXISTS idx_concert_likes_ip ON concert_likes(ip);` after the schema change (or rebuild via `npm run db:seed`, which is destructive) for it to take effect.
-- **The guestbook has write endpoints**: `POST /api/guestbook` and `POST /api/guestbook/reply` write to the database (auto-approved on submit). In local `file:` mode the database file must be writable; on Turso it requires write access.
+- **The guestbook has write endpoints**: `POST /api/guestbook` and `POST /api/guestbook/reply` write to the database (both messages and replies are pending review with `is_approved=0`). In local `file:` mode the database file must be writable; on Turso it requires write access.
 - The client `useData` now requests `/api/data?lang=<locale>` per current locale (key carries the locale for per-language caching). `localizedConcerts/Cities/Wishes` pass through when the server already localized, otherwise `localizeConcert` runs client-side; `counts` reads the server-precomputed `city.concertCount` in single-locale mode (no cross-locale recompute).
 - **Songlist bodies are lazy-loaded**: the list endpoint only carries the `hasSonglist` flag; `useSonglist`'s cache is keyed by "locale + id" (a locale switch refetches), failures are not cached and a later click can retry; the first 5 are prefetched right after page load and the rest warmed up serially at 20s (once per locale per session, re-scheduled per locale after a switch). To mark a new concert as having a songlist you only write `concert_songlist` rows — no frontend change needed, the DISTINCT-based flag follows automatically.
 - **Guestbook double-submit guard**: the publish / reply buttons in `GuestbookSection` are disabled while in-flight (a double click cannot post duplicates); paging keeps the old list (the full-wall loading shows only on the first, empty load) and disables page buttons, scrolling back to the section top on success.

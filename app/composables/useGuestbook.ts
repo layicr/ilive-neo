@@ -4,11 +4,13 @@
  * @module useGuestbook
  * @description 封装留言板的列表分页、发布主留言、发布回复，以及卡片/列表视图状态。
  *              状态用 `useState` 存储（SSR 安全、同源共享，避免跨请求泄漏），由 GuestbookSection.vue 使用。
- *              列表接口 `GET /api/guestbook` 带 `page`/`pageSize`；写接口 `POST /api/guestbook`
- *              与 `POST /api/guestbook/reply`。新留言为最新，发布后回到第 1 页刷新；回复提交后刷新当前页。
+ *              列表接口 `GET /api/guestbook` 带 `page`/`pageSize`（仅返回已通过内容）；写接口
+ *              `POST /api/guestbook` 与 `POST /api/guestbook/reply`。提交后刷新列表，待审核内容
+ *              不会出现在公开列表中；回复提交后刷新当前页。
  *
  *              Wraps guestbook list pagination + publish message/reply + view state. State via useState
- *              (SSR-safe). New messages are newest → jump to page 1 after posting; replies refresh the page.
+ *              (SSR-safe). GET returns approved content only; after posting, the list is refreshed but
+ *              pending messages/replies stay hidden until approved.
  */
 import { useState } from '#app'
 import type { GuestbookMessage, GuestbookPage } from '../types'
@@ -91,7 +93,7 @@ export function useGuestbook(): UseGuestbookReturn {
       method: 'POST',
       body: payload
     })
-    // 新留言为最新，回到第 1 页刷新 · newest message → back to page 1
+    // 提交成功后回到第 1 页刷新；待审核留言不会出现在公开列表 · back to page 1 after submit
     await fetchMessages(1)
   }
 
@@ -100,7 +102,7 @@ export function useGuestbook(): UseGuestbookReturn {
       method: 'POST',
       body: payload
     })
-    // 刷新当前页以纳入新回复 · refresh current page to include the new reply
+    // 刷新当前页；待审核回复不会出现在公开列表 · refresh current page after submit
     await fetchMessages(page.value)
   }
 

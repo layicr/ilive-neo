@@ -33,6 +33,7 @@ const { t } = useI18n()
 // 主留言表单 · message form
 const gbForm = reactive({ nickname: '', email: '', content: '' })
 const gbFormError = ref('')
+const gbFormSuccess = ref('')
 // 提交中标记：双击/连点不会重复发布 · in-flight flags: no duplicate posts on rapid clicks
 const messageSubmitting = ref(false)
 const replySubmitting = ref(false)
@@ -97,6 +98,7 @@ function resolveGuestbookError(e: any): string {
 async function submitMessage(): Promise<void> {
   if (messageSubmitting.value) return
   gbFormError.value = ''
+  gbFormSuccess.value = ''
   const nickname = gbForm.nickname.trim()
   const email = gbForm.email.trim()
   const content = gbForm.content.trim()
@@ -115,6 +117,7 @@ async function submitMessage(): Promise<void> {
     gbForm.email = ''
     gbForm.content = ''
     emojiPanelOpen.value = false
+    gbFormSuccess.value = t('guestbook.publishSuccess')
   } catch (e: any) {
     gbFormError.value = resolveGuestbookError(e)
   } finally {
@@ -170,7 +173,8 @@ onMounted(() => {
       <div class="gb-emoji-panel" :class="{ show: emojiPanelOpen && emojiTarget === 'content' }">
         <span class="gb-emoji-item" v-for="e in EMOJI_LIST" :key="e" @click="insertEmoji(e)">{{ e }}</span>
       </div>
-      <p v-if="gbFormError" class="gb-form-error">{{ gbFormError }}</p>
+      <p v-if="gbFormError" class="gb-form-error" role="alert">{{ gbFormError }}</p>
+      <p v-else-if="gbFormSuccess" class="gb-form-success" role="status">{{ gbFormSuccess }}</p>
     </form>
 
     <!-- 工具栏：视图切换 · toolbar -->

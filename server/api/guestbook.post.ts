@@ -1,15 +1,15 @@
 /**
- * POST /api/guestbook · 发布主留言（自动通过）
+ * POST /api/guestbook · 发布主留言（默认待审核）
  *
  * @description 请求体 `{ nickname, email, content }`（均为字符串，必填）。
  *              校验：三项非空、长度上限（昵称 40 / 邮箱 120 / 内容 1000）、邮箱格式；
  *              非法 → 400。基础限流：每 IP 每 60s 最多 10 次（见 server/lib/rateLimit.ts），超出 → 429 + Retry-After。
  *              浏览器/系统由服务端解析 UA 得到，IP 由 `getClientIp` 采集，绝不采信前端自报；
- *              提交即 `is_approved = 1`（自动通过策略），返回 `{ id, ok: true }`。
+ *              提交即 `is_approved = 0`（待审核，不进入公开列表），返回 `{ id, ok: true }`。
  *
- *              POST /api/guestbook — publish a message (auto-approved). Body `{ nickname, email, content }`.
+ *              POST /api/guestbook — publish a message (pending review by default). Body `{ nickname, email, content }`.
  *              Validates non-empty/length/email; 400 on invalid; rate-limited 10/IP/60s → 429.
- *              browser/os parsed server-side from UA; IP from getClientIp; is_approved=1 on submit.
+ *              browser/os parsed server-side from UA; IP from getClientIp; is_approved=0 on submit.
  */
 import { getTursoClient } from '../lib/turso'
 import { createGuestbookMessage, getClientIp } from '../lib/mappers'

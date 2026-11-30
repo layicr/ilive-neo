@@ -13,13 +13,13 @@ AIGC:
 
 > Nuxt4 + Turso 演唱会足迹站点的测试体系存档 · 单元测试（Vitest）+ 端到端测试（Playwright，桌面 / 移动双端）。
 
-最后更新：**2026-11-25**
+最后更新：**2026-11-29**
 
 ## 一、目录结构
 
 | 路径 | 说明 |
 |------|------|
-| `unit/` | 单元 / 功能 / 安全测试源码（`*.test.ts`，由 vitest 运行），共 **31 文件 / 447 用例**（含 `useSonglist` / `useGuestbook` / `artistModal` 套件与团队列表统计回归，见第五节） |
+| `unit/` | 单元 / 功能 / 安全测试源码（`*.test.ts`，由 vitest 运行），共 **31 文件 / 449 用例**（含 `useSonglist` / `useGuestbook` / `artistModal` 套件与团队列表统计回归，见第五节） |
 | `unit/*.mjs` | 手工辅助脚本：`verify-seo.mjs` / `dump-head.mjs` / `html-head.mjs`（SSR head 与 SEO 探测）、`seed-test.mjs`（本地测试数据准备） |
 | `e2e/` | 端到端测试源码（`*.spec.ts`，由 Playwright 运行），共 **10 套件 / 72 用例** |
 | `e2e/book-loader.spec.ts` | **新增** 书册加载页回归：三语文案、目录行数与年份、主题首句引文、无按钮、进度条、淡出、窄视口单页书册、桌面目录标题放宽后完整显示 |
@@ -47,7 +47,7 @@ AIGC:
 ## 三、运行方式
 
 ```bash
-# 单元测试（31 文件 / 447 用例）
+# 单元测试（31 文件 / 449 用例）
 npm test
 npm run test:watch            # 监听模式
 
@@ -87,7 +87,7 @@ E2E_PORT=3000 npx playwright test                # Bash
 
 ## 五、覆盖范围
 
-**单元 / 功能 / 安全（`unit/`，31 文件 447 用例）**：`safeHtml`（含 XSS 绕过专项）、`localize`（含 **新增 `firstSentence` 主题首句 6 例**）、`mappers`、`parse`、`rateLimit`、`clientIp`、`db-config`、`concertLikes`、`guestbook`、`hotConcerts`、`friend-links` / 外链清洗（含 `sanitizeHref` 协议白名单，覆盖友链 + 歌单 + 视频外链）、**`seo-utils`（含 `serializeJsonLd` JSON-LD 反逃逸 5 例）**、`seo-settings`、`i18n`、`config`、`formatWishDate`、`data-get-handler`、`artistStats`（歌手 + team 并集去重）、`composables`、`useAppError.context`、`useCountUp`、`useTimeline`、`useData`、`useAppI18n`、`useSonglist`（搜索 150ms 防抖）、**`useBookLoader`（16 例：加速翻页时间表 / 最短展示 >10s / 就绪即淡出 / 超时与失败兜底 / 清理 / 海报预取去重补齐）**、**`htmlCompression`（23 例：Accept-Encoding q 值、304/错误页、大小写响应头、统一 Vary、归一化强 ETag 与 If-None-Match、原始哈希缓存键与 ETag 分离、有界 LRU 缓存、部署开关，以及 `resolveStatusCode` / `isNuxtErrorRender` 错误页不压缩回归）**。
+**单元 / 功能 / 安全（`unit/`，31 文件 449 用例）**：`safeHtml`（含 XSS 绕过专项）、`localize`（含 **新增 `firstSentence` 主题首句 6 例**）、`mappers`、`parse`、`rateLimit`、`clientIp`、`db-config`、`concertLikes`、`guestbook`、`hotConcerts`、`friend-links` / 外链清洗（含 `sanitizeHref` 协议白名单，覆盖友链 + 歌单 + 视频外链）、**`seo-utils`（含 `serializeJsonLd` JSON-LD 反逃逸 5 例）**、`seo-settings`、`i18n`、`config`、`formatWishDate`、`data-get-handler`、`artistStats`（歌手 + team 并集去重）、`composables`、`useAppError.context`、`useCountUp`、`useTimeline`、`useData`、`useAppI18n`、`useSonglist`（搜索 150ms 防抖）、**`useBookLoader`（16 例：加速翻页时间表 / 最短展示 >10s / 就绪即淡出 / 超时与失败兜底 / 清理 / 海报预取去重补齐）**、**`htmlCompression`（23 例：Accept-Encoding q 值、304/错误页、大小写响应头、统一 Vary、归一化强 ETag 与 If-None-Match、原始哈希缓存键与 ETag 分离、有界 LRU 缓存、部署开关，以及 `resolveStatusCode` / `isNuxtErrorRender` 错误页不压缩回归）**。
 
 **端到端（`e2e/`，10 套件 72 用例）**：
 
@@ -114,6 +114,8 @@ E2E_PORT=3000 npx playwright test                # Bash
 > 产物目录累积到数百个文件后，Playwright 启动时的清空动作可能触发 IDE 的批量删除保护；
 > 出现 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 时，先删除 `report/e2e-artifacts` 与 `report/e2e-html` 再跑。
 
+**2026-11-29 增量执行结果**：留言与回复均改为待审核后，主留言发布成功分支新增「留言已提交，等待审核」站内提示（三语文案齐全，表单下方绿色状态条），并补充源码级回归。浏览器实测：`POST /api/guestbook` 200 后表单下方显示绿色提示，不再误报「操作失败」；修复点是将 computed ref 文案读取改为 `t('guestbook.publishSuccess')`。`npm test` → **31 文件 / 449 用例全通过**。`npm test` 需从大写盘符工作目录执行（如 `cd /F/static/ilive_neo`），否则 Vitest 4 on Windows 会因盘符大小写不一致在收集阶段报错。
+
 **2026-11-26 增量执行结果**：`npm test` → **31 文件 / 447 用例全通过**（团队列表字段映射 + 歌手/团队并集去重 + 弹窗场数按场次去重 + ETag/缓存 + 外链白名单回归）；生产库已执行 `team_i18n` 迁移，21 场全部填充。艺人弹窗场数重复已修复。
 
 **2026-11-26 增量执行结果（性能/安全修复）**：歌单弹窗改为按行虚拟滚动 + 150ms 搜索防抖；HTML 压缩改为按原始内容哈希缓存 + 归一化 ETag（支持 `If-None-Match` → 304，缓存键与 ETag 分离避免串用户）；歌单 / 视频外链服务端 + 客户端双重协议白名单。E2E 定向：歌单模态 1/1、HTML 压缩语义 1/1；单测 447/447。
@@ -134,7 +136,7 @@ E2E_PORT=3000 npx playwright test                # Bash
 | 高危 H1 | `public/data/data.db` 位于静态目录可被匿名下载（含留言者邮箱 / IP / UA）；`compressPublicAssets` 还会生成 `.br/.gz` 副本 | 未修复（需决策：DB 移出 `public/` + `/data/**` 404） |
 | 高危 H2 | JSON-LD 曾直接用 `JSON.stringify` 注入 `script.innerHTML`，DB 数据里的 script 闭合标签可提前结束 ld+json 块 → SSR 存储型 XSS | **已加固**：`serializeJsonLd()` 显式把 `< > &` / U+2028 / U+2029 写成 JSON `\u` 转义（可逆、数据保真）；生产实测无字面闭合标签、JSON 可解析。原先仅靠 unhead 隐式转义，不作为安全边界 |
 | 高危 H3 | SSR HTML 压缩曾共用 ETag / 未统一 `Vary`，CDN 可能串编码 | **本轮已修复**（统一 Vary、归一化强 ETag + If-None-Match→304、重算 content-length、删除 last-modified、大小写不敏感响应头、`Cache-Control: private, no-cache`） |
-| 中危 M1 | 写接口（留言 / 回复 / 点赞）无 CSRF / Origin 校验，UGC 提交即 `is_approved=1` | 未修复 |
+| 中危 M1 | 写接口（留言 / 回复 / 点赞）无 CSRF / Origin 校验；主留言与回复提交即 `is_approved=0`（待审核） | 未修复（CSRF） |
 | 中危 M2 | 正常页面缺少 CSP / HSTS / nosniff / X-Frame-Options 等安全响应头（生产实测仅 404 错误页带 Nitro 默认头） | 未修复 |
 | 中危 M3 | 限流为进程内 Map，多实例/冷启动可绕过；XFF 最左值可伪造 | 未修复 |
 | 中危 M6 | 压缩插件旧实现的类型契约、q 值、同步阻塞、状态码边界；404 错误页被压缩导致 `br` 流损坏 | **本轮已修复**（异步压缩、q 值协商、仅 200、跳过 `/__nuxt_error` 内部错误渲染、纯函数单测 23 例 + e2e 压缩语义回归） |

@@ -7,7 +7,7 @@
 
 ---
 
-## 0. 最近更新（2026-11-26）
+## 0. 最近更新（2026-11-29）
 
 > 以下为最新实现口径；正文各章节中若与此摘要有差异，以本节为准。
 
@@ -16,7 +16,8 @@
 - **歌单弹窗**：列表改为 `@tanstack/vue-virtual` 按行虚拟滚动；搜索 150ms 防抖；歌单 / 视频外链经服务端 + 客户端双重协议白名单（`sanitizeHref`）清洗，`javascript:` 等伪协议会被丢弃。
 - **书册加载页**：PC 目录标题 `.bk-a` 由固定 `128px` 放宽为弹性 `max-width: 300px`，长标题不再过早截断。
 - **HTML 压缩**：按归一化内容生成强 ETag，`If-None-Match` 命中返回 304；压缩 Buffer 以原始 HTML 哈希为缓存键（与 ETag 分离，避免串用户）；响应声明 `Cache-Control: private, no-cache`，`generatedAt` 固定为进程级以保证同一进程内哈希稳定。
-- **测试**：单测 31 文件 / 447 用例、E2E 10 套件 / 72 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
+- **留言板审核**：主留言与回复写入均为 `is_approved=0`（待审核），公开列表仅返回已通过内容；主留言发布成功后表单下方显示绿色「留言已提交，等待审核」提示。
+- **测试**：单测 31 文件 / 449 用例、E2E 10 套件 / 72 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
 
 ## 1. 项目简介
 
@@ -54,7 +55,7 @@
 | 样式 | `public/css/main.css`（手写工具类，已移除 Google Fonts `@import` 与旧 spinner）、Font Awesome 6.4.0（CDN，`bodyClose` 加载） |
 | 首屏 | 全屏书册加载页（SSR 直出 + 内联关键 CSS）、Nitro `render:response` 动态 HTML brotli / gzip 压缩、系统字体栈兜底 |
 | SEO | Nuxt 内置 `useSeoMeta` / `useHead`（多语言 hreflang / og:locale）+ 静态 `robots.txt` / `sitemap.xml` |
-| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 447 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 72 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
+| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 449 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 72 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
 
 ### 核心依赖（package.json）
 
@@ -128,7 +129,7 @@ ilive_neo/
 │   │   ├── like.post.ts       # POST /api/like（演唱会点赞/取消，按 IP 去重）
 │   │   ├── concerts/[id].get.ts  # GET /api/concerts/:id（单场详情 + tags/images/songlist + likes/liked；前端歌单懒加载的唯一正文来源）
 │   │   ├── guestbook.get.ts   # GET /api/guestbook（分页读取已通过留言及其回复）
-│   │   ├── guestbook.post.ts  # POST /api/guestbook（发布留言，提交即通过）
+│   │   ├── guestbook.post.ts  # POST /api/guestbook（发布留言，提交即待审核 is_approved=0，不进入公开列表）
 │   │   └── guestbook/reply.post.ts  # POST /api/guestbook/reply（发布回复，校验父留言存在且已通过）
 │   ├── lib/
 │   │   ├── turso.ts           # LibSQL 客户端单例（file:/libsql: 切换）
@@ -154,7 +155,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # 递归遍历 public/concert/ 生成 600px 缩略图（_thumb.jpg，幂等；npm run thumbs）
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO 校验脚本（node 直接运行）
 ├── test/                      # 测试
-│   ├── unit/                  # Vitest 单元测试（31 文件 / 447 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
+│   ├── unit/                  # Vitest 单元测试（31 文件 / 449 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
 │   ├── e2e/                   # Playwright 端到端测试（10 套件 / 72 用例，桌面/移动双 project + fixture 库种子）
 │   │   ├── book-loader.spec.ts   # 书册加载页三语文案 / 目录 / 主题首句 / 淡出 / 窄视口
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s 限速、首屏关键路径、noscript 与 HTML 压缩语义
@@ -227,7 +228,7 @@ useAsyncData('app-data') → GET /api/data
 localizedConcerts (computed, 按 currentLanguage 选单语言)
 ```
 
-- 留言板（`server/lib/guestbook.ts`）：`guestbook`（主留言）+ `guestbook_reply`（回复）两张表；写入即 `is_approved=1`（自动通过），回复用**单条原子 `INSERT ... SELECT ... WHERE EXISTS`** 校验父留言存在且已通过（校验与插入无间隙，不产生孤立回复；失败返回 `null` → 接口 404），写接口经 `ResultSet.lastInsertRowid` 直接取回自增 id（单次往返）；读取仅返回已通过内容，本页回复用一条 `IN (...)` 批量取回（无 N+1）。邮箱仅入库、不对外返回；浏览器/系统/IP 由服务端采集（`ua.ts` / `getClientIp`）。
+- 留言板（`server/lib/guestbook.ts`）：`guestbook`（主留言）+ `guestbook_reply`（回复）两张表；主留言与回复写入均 `is_approved=0`（默认待审核，不进入公开列表）；回复用**单条原子 `INSERT ... SELECT ... WHERE EXISTS`** 校验父留言存在且已通过（校验与插入无间隙，不产生孤立回复；失败返回 `null` → 接口 404），写接口经 `ResultSet.lastInsertRowid` 直接取回自增 id（单次往返）；读取仅返回已通过内容，本页回复用一条 `IN (...)` 批量取回（无 N+1）。邮箱仅入库、不对外返回；浏览器/系统/IP 由服务端采集（`ua.ts` / `getClientIp`）。
 - `server/lib/turso.ts`：`getTursoClient()` 惰性创建全局单例客户端。根据 `runtimeConfig.turso.databaseUrl` 自动切换：
   - `libsql://xxx.turso.io` → 远程 Turso（生产/线上，需 `NUXT_TURSO_AUTH_TOKEN`）
   - `file:./public/data/data.db` → 本地 SQLite（开发兜底）
@@ -274,7 +275,7 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
 | `site_settings` | 站点设置（如 `site_url`，优先于环境变量） |
 | `site_seo_i18n` | 站点 SEO 多语言（`site_title` / `site_description` / `site_keywords` 等） |
 | `guestbook` | 留言板主留言（`nickname` + `email` + `content` + 服务端采集 `browser`/`os`/`user_agent`/`ip` + `is_approved`） |
-| `guestbook_reply` | 留言回复（`guestbook_id` 外键级联删除 + `nickname` + 可选 `email` + `content` + 服务端采集字段 + `is_approved`） |
+| `guestbook_reply` | 留言回复（关联主留言 `guestbook_id`，软删 `is_approved=2`，实际有效性由原子父留言校验保证 + `nickname` + 可选 `email` + `content` + 服务端采集字段 + `is_approved`） |
 
 所有可翻译字段统一为 **`*_i18n` JSON 列**，形如 `{"zh-CN":"…","en":"…","zh-Hant":"…"}`（由 `parseI18n` 解析，`zh-CN` 为基语言，缺失语言在 UI 层回退；历史库若残留 `ja`/`ko` 键不参与展示）。`team_i18n` 同为该结构，但每个语言值内部是团队成员名单，成员之间用「、」分隔；单人歌手时值为其本人。`location` 由 `country/province/city/venue` 四段拆分存储，映射时按 **`国家 · 省 · 市 · 场馆`** 逐语言重组（`mappers.ts` 的 `joinLocation` / `mapLocationDetail`，空段自动省略，不跨语言回退）。
 
@@ -361,7 +362,7 @@ npm run preview    # 预览生产构建
 node .output/server/index.mjs  # 直接启动生产构建（用 PORT 指定端口，如 $env:PORT='3100'）
 npm run generate   # 生成静态站点（SSG）
 npm run db:seed    # 初始化本地空库（DROP + CREATE，⚠️ 破坏性）
-npm run test       # 运行单元测试（vitest run，31 文件 / 447 用例）
+npm run test       # 运行单元测试（vitest run，31 文件 / 449 用例）
 npm run test:watch # 监听模式运行测试
 npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 72 用例；自动 seed fixture 库并启动隔离 dev server）
 npx playwright test --list     # 仅列出用例，核对套件 / 用例数
@@ -381,8 +382,8 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 | GET | `/api/concerts/:id` | 单场详情（含 tags/images/songlist 与 `likes` / `liked`），非法 id 400、未找到 404；也是前端歌单弹层的**按需正文来源** |
 | POST | `/api/like` | 演唱会点赞/取消（body `{ id }`，按 IP 去重可反复切换），返回 `{ id, likes, liked }`；非法 id 400、未找到 404 |
 | GET | `/api/guestbook` | 分页读取已通过留言及其已通过回复（`?page=` / `?pageSize=`，默认 9、上限 50） |
-| POST | `/api/guestbook` | 发布留言（body `{ nickname, email, content }`，提交即自动通过），返回 `{ id, ok }`；字段非法/超限 400、超频 429 |
-| POST | `/api/guestbook/reply` | 发布回复（body `{ guestbookId, nickname, content, email? }`，邮箱可选），父留言不存在/未通过 404 |
+| POST | `/api/guestbook` | 发布留言（body `{ nickname, email, content }`，提交后待审核 `is_approved=0`），返回 `{ id, ok }`；字段非法/超限 400、超频 429 |
+| POST | `/api/guestbook/reply` | 发布回复（body `{ guestbookId, nickname, content, email? }`，邮箱可选，提交后待审核 `is_approved=0`），父留言不存在/未通过 404 |
 
 > 前端调用 `/api/data`、`/api/concerts/:id`、`POST /api/like` 与留言板三接口（`GET /api/guestbook`、`POST /api/guestbook`、`POST /api/guestbook/reply`）。
 > **歌单按需加载**：`useSonglist` 按「语言 + 演唱会 id」缓存正文；点击按钮时懒加载 `GET /api/concerts/:id?lang=xx`（弹窗先开并显示 loading），hover / focus 预取复用同一份缓存与在途 Promise（hover 失败静默、点击可重试）；页面加载后 `TimelineSection` **立即串行预取时间线前 5 场有歌单的**（`prefetchInitialSonglists`），20s 后再调度一次**全量串行速热**（`scheduleSonglistWarmup`，每语言每会话一次，自动跳过已缓存），逐个预取其余歌单进缓存（避免一次性并发 20 个请求）；首屏因此不再随 `/api/data` 下发全部歌单（原 607 首三语文案）。
@@ -527,7 +528,7 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 - **环境变量必须用 `NUXT_` 前缀**；`TURSO_` 前缀在 config 求值阶段可能读不到。
 - **远程 Turso 时 `init-db.ts` 跳过建库**，避免误建本地空库文件。
 - `concert_likes` 已加索引 `idx_concert_likes_ip`（按 `ip` 查询点赞集合/统计加速）。**存量本地库**需在 `schema.sql` 变更后手动执行 `CREATE INDEX IF NOT EXISTS idx_concert_likes_ip ON concert_likes(ip);`（或重跑 `npm run db:seed` 破坏性重建）方生效。
-- **留言板为写接口**：`POST /api/guestbook` 与 `POST /api/guestbook/reply` 会写库（提交即 `is_approved=1`），本地 `file:` 模式需保证库文件可写；线上 Turso 需写权限。
+- **留言板为写接口**：`POST /api/guestbook` 与 `POST /api/guestbook/reply` 会写库（主留言与回复提交即 `is_approved=0` 待审核），本地 `file:` 模式需保证库文件可写；线上 Turso 需写权限。
 - 前端 `useData` 现按当前语言请求 `/api/data?lang=<locale>`（key 含 locale 分语言缓存），`localizedConcerts/Cities/Wishes` 在「服务端已本地化」时直接透传、否则前端 `localizeConcert`；`counts` 单语言时读服务端预置的 `city.concertCount`（不再前端跨语言重算）。
 - **歌单正文按需加载**：列表接口只带 `hasSonglist` 标记；`useSonglist` 的缓存按「语言 + id」区分（语言切换后重新拉取），失败不写缓存、下次点击可重试；页面加载后立即串行预取前 5 场，20s 后全量速热其余（每语言每会话一次，语言切换按新语言再调度）。给列表新增「有歌单」的场只需写 `concert_songlist`，无需改前端——按钮显隐由 DISTINCT 统计自动跟随。
 - **留言板前端防重复提交**：`GuestbookSection` 的发布/回复按钮带 in-flight 禁用（双击不会产生重复留言）；分页翻页时保留旧列表（仅首屏无内容才显示整墙 loading）并禁用翻页按钮，成功后 `scrollIntoView` 回留言区顶部。

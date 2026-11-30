@@ -120,7 +120,8 @@ export default {
     first: 'First',
     last: 'Last',
     required: 'Nickname, email and content are all required',
-    invalidEmail: 'Please enter a valid email address'
+    invalidEmail: 'Please enter a valid email address',
+    publishSuccess: 'Message submitted, pending review'
   },
 
   errorMessages: {

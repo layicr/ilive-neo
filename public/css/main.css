@@ -955,6 +955,15 @@ body {
     margin-top: 8px;
 }
 
+.gb-form-success {
+    margin-top: 12px;
+    color: #fff;
+    background: rgba(46, 125, 50, 0.85);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
 /* 工具栏 · toolbar */
 .gb-toolbar {
     display: flex;

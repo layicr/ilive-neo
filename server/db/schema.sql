@@ -188,10 +188,10 @@ INSERT OR IGNORE INTO friend_links (href, icon, title_i18n, description_i18n, se
 -- 说明：访客留言（主留言）与回复（子留言）两张表。内容字段直接存 Unicode 文本（含 emoji），
 -- Note: guestbook (parent messages) + guestbook_reply (child replies). Content stored as raw
 --        Unicode text (emoji-friendly); no i18n JSON since user-generated content is single-locale.
---       is_approved：0 待审核 / 1 已通过（对外展示）/ 2 垃圾或删除。当前业务策略为「提交即自动通过」，
---       is_approved: 0 pending / 1 approved (public) / 2 spam-or-deleted. Current policy auto-approves
---       但保留字段与 GET 过滤，后续可平滑接入审核后台。
---       (is_approved=1 on submit), but the field + GET filter are kept for a future moderation backend.
+--       is_approved：0 待审核 / 1 已通过（对外展示）/ 2 垃圾或删除。当前策略为「提交即待审核」：
+--       主留言与回复写入均为 is_approved=0，GET /api/guestbook 仅返回 is_approved=1。
+--       is_approved: 0 pending / 1 approved (public) / 2 spam-or-deleted. Current policy: messages and
+--       replies are written with is_approved=0; public GET only returns is_approved=1.
 
 -- 留言板 · Guestbook（主留言）
 CREATE TABLE IF NOT EXISTS guestbook (
@@ -227,7 +227,9 @@ CREATE TABLE IF NOT EXISTS guestbook_reply (
   is_approved BOOLEAN DEFAULT 0,                   -- 0 待审核 / 1 已通过 / 2 删除 · 0 pending / 1 approved / 2 deleted
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,  -- 创建时间 · created at
   updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,  -- 更新时间 · updated at
-  FOREIGN KEY (guestbook_id) REFERENCES guestbook(id) ON DELETE CASCADE  -- 主留言删除时级联删除回复 · cascade delete replies
+  -- 保留外键声明；实际为软删（is_approved=2）且 SQLite 外键默认关闭，CASCADE 不作运行时保证；
+  -- 回复有效性由原子 INSERT ... SELECT ... WHERE EXISTS 校验 · soft delete + atomic parent check
+  FOREIGN KEY (guestbook_id) REFERENCES guestbook(id) ON DELETE CASCADE
 );
 
 -- 索引：快速查某条留言的全部回复 · index for all replies of a message

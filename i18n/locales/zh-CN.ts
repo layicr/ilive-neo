@@ -123,7 +123,8 @@ export default {
     first: '首页',
     last: '尾页',
     required: '昵称、邮箱与内容均需填写完整',
-    invalidEmail: '请输入正确的邮箱地址'
+    invalidEmail: '请输入正确的邮箱地址',
+    publishSuccess: '留言已提交，等待审核'
   },
 
   errorMessages: {

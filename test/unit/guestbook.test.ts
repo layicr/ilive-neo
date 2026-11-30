@@ -2,13 +2,14 @@
  * 留言板单元测试 · Unit tests for `server/lib/guestbook.ts` & `server/lib/ua.ts`
  *
  * @description 用内存 Client 桩覆盖：
- *              · `createGuestbookMessage` 提交即 `is_approved=1`（自动通过）并回显 id；
+ *              · `createGuestbookMessage` 提交即 `is_approved=0`（默认待审核）并回显 id，公开读取不返回；
  *              · `createGuestbookReply` 校验父留言存在且已通过，否则返回 null（避免孤立回复）；
+ *                新回复同样 `is_approved=0`（待审核），公开读取不返回；
  *              · `fetchGuestbookMessages` 仅读已通过、分页、并用一条 `IN (...)` 批量取回复（无 N+1）；
  *              · UGC 原样落库（不做转义）—— 转义由前端 `{{ }}` 文本插值负责（XSS 防护契约）；
  *              · `parseUserAgent` 服务端 UA 解析（浏览器 / 系统）的覆盖分支。
  *
- *              With an in-memory Client stub, covers auto-approve on write, reply parent validation,
+ *              With an in-memory Client stub, covers pending-by-default on both writes, reply parent validation,
  *              read-only-approved pagination with batched IN(...) replies (no N+1), the "store UGC raw,
  *              let the frontend escape" XSS contract, and parseUserAgent coverage.
  */
@@ -60,21 +61,25 @@ function stubClient(seedMessages: any[] = [], seedReplies: any[] = []): StubClie
         const parent = messages.find((m) => m.id === gid && m.is_approved === 1)
         if (!parent) return { rows: [], rowsAffected: 0 } // WHERE EXISTS 未命中 → 插入 0 行
         seq += 1
+        // 从 SQL 字面量读取审核状态，确保桩反映生产写入策略
+        const approved = Number(sql.match(/SELECT\s+(?:\?,\s*){8}(\d+)/)?.[1] ?? 1)
         replies.push({
           id: seq,
           guestbook_id: gid, nickname: args[1], email: args[2], content: args[3],
           browser: args[4], os: args[5], user_agent: args[6], ip: args[7],
-          created_at: '2026-01-01 00:00:00', is_approved: 1 // 写接口硬编码 is_approved=1（自动通过）
+          created_at: '2026-01-01 00:00:00', is_approved: approved
         })
         return { rows: [], rowsAffected: 1, lastInsertRowid: BigInt(seq) }
       }
       if (sql.startsWith('INSERT INTO guestbook')) {
         seq += 1
+        // 从 SQL 字面量读取审核状态，确保桩反映生产写入策略而非测试自行硬编码
+        const approved = Number(sql.match(/VALUES\s*\([^)]*,\s*(\d+)\s*\)/)?.[1] ?? 1)
         messages.push({
           id: seq,
           nickname: args[0], email: args[1], content: args[2],
           browser: args[3], os: args[4], user_agent: args[5], ip: args[6],
-          created_at: '2026-01-01 00:00:00', is_approved: 1 // 写接口硬编码 is_approved=1（自动通过）
+          created_at: '2026-01-01 00:00:00', is_approved: approved
         })
         return { rows: [], rowsAffected: 1, lastInsertRowid: BigInt(seq) }
       }
@@ -113,18 +118,18 @@ function stubClient(seedMessages: any[] = [], seedReplies: any[] = []): StubClie
   return Object.assign(stub, { __messages: messages, __replies: replies }) as unknown as StubClient
 }
 
-describe('createGuestbookMessage — 发布主留言（自动通过 + 原样存储 UGC）', () => {
-  it('提交即 is_approved=1 并回显自增 id', async () => {
+describe('createGuestbookMessage — 发布主留言（默认待审核 + 原样存储 UGC）', () => {
+  it('提交即 is_approved=0 并回显自增 id，公开读取不返回', async () => {
     const client = stubClient()
     const id = await createGuestbookMessage(client, {
       nickname: 'A', email: 'a@b.com', content: 'hi',
       browser: 'Chrome', os: 'macOS', userAgent: 'ua', ip: '1.1.1.1'
     })
     expect(id).toBe(1)
+    expect(client.__messages[0].is_approved).toBe(0)
     const page = await fetchGuestbookMessages(client, 1, 10)
-    expect(page.messages).toHaveLength(1)
-    expect(page.total).toBe(1)
-    expect(page.messages[0].content).toBe('hi')
+    expect(page.messages).toHaveLength(0)
+    expect(page.total).toBe(0)
   })
 
   it('UGC 原样落库（含 HTML 不做转义），转义交前端 {{ }} 负责', async () => {
@@ -133,23 +138,23 @@ describe('createGuestbookMessage — 发布主留言（自动通过 + 原样存�
       nickname: 'x', email: 'x@y.com', content: '<script>alert(1)</script>',
       browser: null, os: null, userAgent: 'ua', ip: '1.1.1.1'
     })
-    const page = await fetchGuestbookMessages(client, 1, 10)
     // 后端存储原始文本；前端文本插值会自动 HTML 转义 → XSS 防护契约
-    expect(page.messages[0].content).toBe('<script>alert(1)</script>')
+    expect(client.__messages[0].content).toBe('<script>alert(1)</script>')
   })
 })
 
-describe('createGuestbookReply — 发布回复（校验父留言 + 自动通过）', () => {
-  it('父留言存在且已通过 → 返回 id，回复随父留言返回', async () => {
+describe('createGuestbookReply — 发布回复（校验父留言 + 默认待审核）', () => {
+  it('父留言存在且已通过 → 返回 id，回复待审核且不随父留言返回', async () => {
     const client = stubClient([{ id: 1, nickname: 'A', email: 'a@b.com', content: 'hi', is_approved: 1 }])
     const rid = await createGuestbookReply(client, {
       guestbookId: 1, nickname: 'B', content: 're',
       browser: null, os: null, userAgent: 'ua', ip: '1.1.1.1'
     })
     expect(rid).toBe(2)
+    expect(client.__replies[0].is_approved).toBe(0)
     const page = await fetchGuestbookMessages(client, 1, 10)
-    expect(page.messages[0].replies).toHaveLength(1)
-    expect(page.messages[0].replies[0].content).toBe('re')
+    expect(page.messages).toHaveLength(1)
+    expect(page.messages[0].replies).toHaveLength(0)
   })
 
   it('父留言不存在 → 返回 null（避免孤立回复）', async () => {
@@ -206,8 +211,8 @@ describe('createGuestbookReply — 可选邮箱与 UGC 原样存储', () => {
       guestbookId: 1, nickname: 'B', content: '<script>alert(1)</script>',
       browser: null, os: null, userAgent: 'ua', ip: '1.1.1.1'
     })
-    const page = await fetchGuestbookMessages(client, 1, 10)
-    expect(page.messages[0].replies[0].content).toBe('<script>alert(1)</script>')
+    // 后端存储原始文本；前端文本插值会自动 HTML 转义 → XSS 防护契约
+    expect(client.__replies[0].content).toBe('<script>alert(1)</script>')
   })
 })
 

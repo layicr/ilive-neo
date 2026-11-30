@@ -120,7 +120,8 @@ export default {
     first: '首頁',
     last: '尾頁',
     required: '暱稱、郵箱與內容均需填寫完整',
-    invalidEmail: '請輸入正確的郵箱地址'
+    invalidEmail: '請輸入正確的郵箱地址',
+    publishSuccess: '留言已提交，等待審核'
   },
 
   errorMessages: {

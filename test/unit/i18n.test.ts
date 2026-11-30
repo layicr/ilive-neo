@@ -106,6 +106,30 @@ describe('i18n 配置（nuxt.config）', () => {
   })
 })
 
+// ==================== 留言发布成功提示 · Guestbook success feedback ====================
+
+describe('留言发布成功提示', () => {
+  it('三语言均提供待审核成功文案', () => {
+    for (const code of ['zh-CN', 'en', 'zh-Hant']) {
+      const source = readFileSync(
+        fileURLToPath(new URL(`../../i18n/locales/${code}.ts`, import.meta.url)),
+        'utf8'
+      )
+      expect(source, `${code} 缺少 guestbook.publishSuccess`).toContain('publishSuccess:')
+    }
+  })
+
+  it('主留言发布成功后展示提示，且失败分支不误报成功', () => {
+    const source = readFileSync(
+      fileURLToPath(new URL('../../app/components/GuestbookSection.vue', import.meta.url)),
+      'utf8'
+    )
+    expect(source).toContain("gbFormSuccess.value = t('guestbook.publishSuccess')")
+    expect(source).toContain('class="gb-form-success"')
+    expect(source).toContain('v-else-if="gbFormSuccess"')
+  })
+})
+
 // ==================== 全站 head / PWA（P1-4、P2-8 回归）====================
 
 describe('全站 head 与 PWA 配置（P1-4 / P2-8 回归）', () => {

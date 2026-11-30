@@ -3,7 +3,7 @@
  *
  * @module types
  * @description 应用（客户端 / API）共享类型。各子模块（i18n / concert / city / wish /
- *              friendLink / seo）在此统一再导出；`AppData` / `ApiResponse` 直接定义于此。
+ *              friendLink / seo / guestbook）在此统一再导出；`AppData` / `ApiResponse` 直接定义于此。
  *              历史 `import ... from '~/types'` 或 `from '../../app/types'` 仍可用，调用方无需改动。
  *              服务端 mappers 产出 `Localized*`（按 locale 分组的多语言对象），
  *              客户端按当前 locale 本地化为单语言 `Concert`/`City`/`Wish`。
@@ -15,6 +15,7 @@ export * from './city'
 export * from './wish'
 export * from './friendLink'
 export * from './seo'
+export * from './guestbook'
 
 import type { LocalizedConcert } from './concert'
 import type { LocalizedCity } from './city'

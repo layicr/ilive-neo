@@ -3,8 +3,8 @@
  *
  * @module server/lib/guestbook
  * @description `guestbook`（主留言）与 `guestbook_reply`（回复）两张表的读写封装：
- *              · 写：`createGuestbookMessage` / `createGuestbookReply` —— 提交即 `is_approved = 1`
- *                （自动通过，依用户确认的策略）；回复用单条原子 `INSERT ... SELECT ... WHERE EXISTS`
+ *              · 写：`createGuestbookMessage` / `createGuestbookReply` 提交即 `is_approved = 0`
+ *                （默认待审核，不进入公开列表）；回复用单条原子 `INSERT ... SELECT ... WHERE EXISTS`
  *                校验主留言存在且已通过，校验与插入无间隙、不产生孤立回复；
  *                浏览器/系统/UA/IP 全部由服务端采集，绝不采信前端自报。
  *              · 读：`fetchGuestbookMessages(page, pageSize)` —— 仅取 `is_approved = 1` 的主留言，
@@ -13,9 +13,10 @@
  *              容错：读操作在接口层统一捕获异常转 5xx；本模块不依赖 Nitro 运行时（只用 @libsql/client），
  *              可被 vitest 直接单测。
  *
- *              Writes auto-approve (is_approved=1 per confirmed policy); replies validate the parent
- *              atomically (INSERT ... SELECT ... WHERE EXISTS) so no orphan rows can slip in between
- *              validation and insert; browser/os/UA/IP are server-collected. Reads return only approved
+ *              New messages and replies are pending by default (is_approved=0, hidden from public reads);
+ *              replies validate the parent atomically (INSERT ... SELECT ... WHERE EXISTS)
+ *              so no orphan rows can slip in between validation and insert; browser/os/UA/IP are
+ *              server-collected. Reads return only approved
  *              rows, paginated by created_at DESC, with replies fetched in one IN(...) query (no N+1).
  */
 
@@ -82,7 +83,7 @@ interface GuestbookReplyRow {
 }
 
 /**
- * 发布主留言（自动通过）· Create a guestbook message (auto-approved)
+ * 发布主留言（默认待审核）· Create a guestbook message (pending review by default)
  * @returns 新留言的自增 id · the new message's auto-increment id
  */
 export async function createGuestbookMessage(client: Client, input: GuestbookMessageInput): Promise<number> {
@@ -90,14 +91,14 @@ export async function createGuestbookMessage(client: Client, input: GuestbookMes
   // ResultSet already carries lastInsertRowid; no extra round-trip needed.
   const res = await client.execute({
     sql: `INSERT INTO guestbook (nickname, email, content, browser, os, user_agent, ip, is_approved)
-          VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
     args: [input.nickname, input.email, input.content, input.browser, input.os, input.userAgent, input.ip]
   })
   return Number(res.lastInsertRowid ?? 0)
 }
 
 /**
- * 发布回复（自动通过）· Create a reply (auto-approved)
+ * 发布回复（默认待审核）· Create a reply (pending review by default)
  * @description 校验与插入合并为一条原子语句（INSERT ... SELECT ... WHERE EXISTS），
  *              消除「校验通过后、插入前父留言被（软）删」的窗口，杜绝孤立回复；
  *              WHERE EXISTS 未命中时插入 0 行，以 rowsAffected 判定失败返回 null。
@@ -107,7 +108,7 @@ export async function createGuestbookMessage(client: Client, input: GuestbookMes
 export async function createGuestbookReply(client: Client, input: GuestbookReplyInput): Promise<number | null> {
   const res = await client.execute({
     sql: `INSERT INTO guestbook_reply (guestbook_id, nickname, email, content, browser, os, user_agent, ip, is_approved)
-          SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1
+          SELECT ?, ?, ?, ?, ?, ?, ?, ?, 0
           WHERE EXISTS (SELECT 1 FROM guestbook WHERE id = ? AND is_approved = 1)`,
     args: [
       input.guestbookId, input.nickname, input.email, input.content,

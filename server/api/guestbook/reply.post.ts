@@ -1,15 +1,15 @@
 /**
- * POST /api/guestbook/reply · 发布回复（自动通过）
+ * POST /api/guestbook/reply · 发布回复（默认待审核）
  *
  * @description 请求体 `{ guestbookId, nickname, content, email? }`。
  *              校验：guestbookId 为正整数、昵称与内容非空、长度上限（昵称 40 / 内容 1000）、
  *              邮箱（若提供）格式；非法 → 400。限流同主留言（每 IP 每 60s 最多 10 次）→ 429 + Retry-After。
  *              回复会校验主留言存在且已通过，否则 → 404（避免孤立/向未通过留言挂回复）。
- *              浏览器/系统/UA/IP 服务端采集；提交即 `is_approved = 1`，返回 `{ id, ok: true }`。
+ *              浏览器/系统/UA/IP 服务端采集；提交即 `is_approved = 0`（待审核，不进入公开列表），返回 `{ id, ok: true }`。
  *
- *              POST /api/guestbook/reply — publish a reply (auto-approved). Body `{ guestbookId, nickname, content, email? }`.
+ *              POST /api/guestbook/reply — publish a reply (pending review by default). Body `{ guestbookId, nickname, content, email? }`.
  *              Validates + rate-limits like the message endpoint; 404 if the parent message is missing/unapproved.
- *              Server-collected UA/browser/os/IP; is_approved=1 on submit.
+ *              Server-collected UA/browser/os/IP; is_approved=0 on submit.
  */
 import { getRequestHeader } from 'h3'
 import { getTursoClient } from '../../lib/turso'
