@@ -51,7 +51,6 @@ export default {
   loadingBook: {
     brand: 'LAYICR',
     brandTail: 'Live Archive',
-    cvTop: 'LAYICR PRESENTS',
     cvTitle: 'LIVE ARCHIVE',
     cvEn: 'Concert Footprints · {from}—{to}',
     cvHint: 'Turning the first page',
@@ -88,8 +87,7 @@ export default {
   artistModal: {
     title: 'Artists',
     searchPlaceholder: 'Search artists...',
-    empty: 'No matching artists',
-    countSuffix: ' shows'
+    empty: 'No matching artists'
   },
 
   wishWall: {

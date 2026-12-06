@@ -228,6 +228,46 @@ export function splitArtistNames(raw: string | null | undefined): string[] {
     .filter(Boolean)
 }
 
+/** 单场演唱会的艺人分组 · one concert's deduplicated artist list */
+export interface ArtistConcertEntry {
+  id: number
+  date: string
+  time: string | null
+  concertName: string
+  names: string[]
+}
+
+/**
+ * 按演唱会聚合艺人（时间倒序，歌手 + 团队场内去重）· artist groups per concert
+ * @description 每一行代表一场演唱会，艺人名取 `artist` + `team` 的并集并去重；
+ *              按 `date + time` 倒序排列，同时间按 id 倒序保证稳定。
+ */
+export function buildArtistConcertList(
+  concerts: {
+    id?: number
+    artist?: string | null
+    team?: string | null
+    concertName?: string | null
+    date?: string | null
+    time?: string | null
+  }[]
+): ArtistConcertEntry[] {
+  return concerts
+    .map((c, i) => ({
+      id: c.id ?? i,
+      date: String(c.date ?? ''),
+      time: c.time ?? null,
+      concertName: String(c.concertName ?? ''),
+      names: [...new Set([...splitArtistNames(c.artist), ...splitArtistNames(c.team)])]
+    }))
+    .filter((c) => c.names.length > 0)
+    .sort((a, b) => {
+      const aKey = `${a.date}${a.time ?? ''}`
+      const bKey = `${b.date}${b.time ?? ''}`
+      return bKey.localeCompare(aKey) || b.id - a.id
+    })
+}
+
 /**
  * 聚合艺人出场次数（歌手 + 团队，按场次去重）· aggregate artist show counts
  * @description 同一场内 `artist` 与 `team` 可能指向同一人（单人歌手团队值等于歌手），

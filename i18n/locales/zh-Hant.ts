@@ -51,7 +51,6 @@ export default {
   loadingBook: {
     brand: 'LAYICR',
     brandTail: '演唱會足跡',
-    cvTop: 'LAYICR PRESENTS',
     cvTitle: '演唱會足跡',
     cvEn: 'Live Archive · {from}—{to}',
     cvHint: '正在翻開第一頁',
@@ -88,8 +87,7 @@ export default {
   artistModal: {
     title: '藝人',
     searchPlaceholder: '搜尋藝人...',
-    empty: '沒有符合的藝人',
-    countSuffix: ' 場'
+    empty: '沒有符合的藝人'
   },
 
   wishWall: {

@@ -54,7 +54,6 @@ export default {
   loadingBook: {
     brand: 'LAYICR',
     brandTail: '演唱会足迹',
-    cvTop: 'LAYICR PRESENTS',
     cvTitle: '演唱会足迹',
     cvEn: 'Live Archive · {from}—{to}',
     cvHint: '正在翻开第一页',
@@ -91,8 +90,7 @@ export default {
   artistModal: {
     title: '艺人',
     searchPlaceholder: '搜索艺人...',
-    empty: '没有匹配的艺人',
-    countSuffix: ' 场'
+    empty: '没有匹配的艺人'
   },
 
   wishWall: {

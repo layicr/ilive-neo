@@ -17,7 +17,7 @@
 - **书册加载页**：PC 目录标题 `.bk-a` 由固定 `128px` 放宽为弹性 `max-width: 300px`，长标题不再过早截断。
 - **HTML 压缩**：按归一化内容生成强 ETag，`If-None-Match` 命中返回 304；压缩 Buffer 以原始 HTML 哈希为缓存键（与 ETag 分离，避免串用户）；响应声明 `Cache-Control: private, no-cache`，`generatedAt` 固定为进程级以保证同一进程内哈希稳定。
 - **留言板审核**：主留言与回复写入均为 `is_approved=0`（待审核），公开列表仅返回已通过内容；主留言发布成功后表单下方显示绿色「留言已提交，等待审核」提示。
-- **测试**：单测 31 文件 / 449 用例、E2E 10 套件 / 72 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
+- **测试**：单测 31 文件 / 452 用例、E2E 10 套件 / 72 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
 
 ## 1. 项目简介
 
@@ -55,7 +55,7 @@
 | 样式 | `public/css/main.css`（手写工具类，已移除 Google Fonts `@import` 与旧 spinner）、Font Awesome 6.4.0（CDN，`bodyClose` 加载） |
 | 首屏 | 全屏书册加载页（SSR 直出 + 内联关键 CSS）、Nitro `render:response` 动态 HTML brotli / gzip 压缩、系统字体栈兜底 |
 | SEO | Nuxt 内置 `useSeoMeta` / `useHead`（多语言 hreflang / og:locale）+ 静态 `robots.txt` / `sitemap.xml` |
-| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 449 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 72 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
+| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 452 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 72 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
 
 ### 核心依赖（package.json）
 
@@ -155,7 +155,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # 递归遍历 public/concert/ 生成 600px 缩略图（_thumb.jpg，幂等；npm run thumbs）
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO 校验脚本（node 直接运行）
 ├── test/                      # 测试
-│   ├── unit/                  # Vitest 单元测试（31 文件 / 449 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
+│   ├── unit/                  # Vitest 单元测试（31 文件 / 452 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
 │   ├── e2e/                   # Playwright 端到端测试（10 套件 / 72 用例，桌面/移动双 project + fixture 库种子）
 │   │   ├── book-loader.spec.ts   # 书册加载页三语文案 / 目录 / 主题首句 / 淡出 / 窄视口
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s 限速、首屏关键路径、noscript 与 HTML 压缩语义
@@ -362,7 +362,7 @@ npm run preview    # 预览生产构建
 node .output/server/index.mjs  # 直接启动生产构建（用 PORT 指定端口，如 $env:PORT='3100'）
 npm run generate   # 生成静态站点（SSG）
 npm run db:seed    # 初始化本地空库（DROP + CREATE，⚠️ 破坏性）
-npm run test       # 运行单元测试（vitest run，31 文件 / 449 用例）
+npm run test       # 运行单元测试（vitest run，31 文件 / 452 用例）
 npm run test:watch # 监听模式运行测试
 npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 72 用例；自动 seed fixture 库并启动隔离 dev server）
 npx playwright test --list     # 仅列出用例，核对套件 / 用例数

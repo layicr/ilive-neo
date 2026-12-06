@@ -5,7 +5,7 @@
 > `app/utils/seo.ts`（hreflang / og:locale / 多语言描述）、`server/lib/mappers.ts`（DB 行 → 多语言结构）、
 > `nuxt.config.ts`（i18n / head / PWA 配置）。每类给出去除前端项目后仍可 `node`（vitest）运行的验证脚本。
 
-> ⚠️ 本文件为历史用例存档。**最新口径（31 文件 / 449 用例）以 [`README.md`](./README.md) 为准**；
+> ⚠️ 本文件为历史用例存档。**最新口径（31 文件 / 452 用例）以 [`README.md`](./README.md) 为准**；
 > 下列 UT-N 章节记录 2026-11-07 新增的四组纯函数测试（含 SSR HTML 压缩错误页与 JSON-LD 反逃逸回归）。
 
 ## UT-N 新增纯函数测试（2026-11-07）
@@ -246,7 +246,7 @@ npm run test:watch # 监听模式
 
 > 已落地为 `test/unit/*.test.ts`，覆盖 `safeHtml` / `formatWishDate` / `CONFIG` / `mappers` /
 > `localize` / `i18n + SEO` / `SEO 回退链` / 友情链接与外链白名单 / `concertLikes` / `data-get-handler` / `artistStats` 等，
-> 当前 **31 文件 / 449 条**（以 `README.md` 为准；2026-10-05 快照为 25 文件 / 349 条）。下方「既有用例索引」（UT-01 ~ UT-18）为各文件落点清单，
+> 当前 **31 文件 / 452 条**（以 `README.md` 为准；2026-10-05 快照为 25 文件 / 349 条）。下方「既有用例索引」（UT-01 ~ UT-18）为各文件落点清单，
 > 旧版「10 文件 / 143 条」为 2026-09-13 历史快照，已废弃。
 > 配置见根目录 `vitest.config.ts`（node 环境，包含 `test/unit`，`~`/`@` 别名指向 `app/`）。
 > 依赖 Nuxt `useState/useAsyncData` 的 composables（UT-08 等）需 Nuxt 测试环境，暂未纳入；如需可后续引入 `@nuxt/test-utils`。

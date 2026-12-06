@@ -8,7 +8,7 @@
 import { useData } from './useData'
 import { useKeyboard } from './useKeyboard'
 import { useSharedState } from './useSharedState'
-import { aggregateArtistShows } from '~/utils'
+import { buildArtistConcertList } from '~/utils'
 
 function getArtistModalOpen() {
   return useSharedState<boolean>('artist:open', () => false)
@@ -23,9 +23,16 @@ export function useArtistModal() {
   const keyboard = useKeyboard()
   const artistModalOpen = getArtistModalOpen()
 
-  /** 艺人聚合（歌手 + 团队成员，按场次去重后累计场数）· artists with show counts */
-  const artists = computed(() =>
-    aggregateArtistShows(localizedConcerts.value.map((c) => ({ artist: c.artist, team: c.team })))
+  /** 艺人弹窗分组（每场演唱会时间倒序，歌手 + 团队场内去重）· artist groups per concert */
+  const artistConcerts = computed(() =>
+    buildArtistConcertList(localizedConcerts.value.map((c) => ({
+      id: c.id,
+      artist: c.artist,
+      team: c.team,
+      concertName: c.concertName,
+      date: c.date,
+      time: c.time
+    })))
   )
 
   /** 打开艺人模态框 · Open artist modal */
@@ -56,7 +63,7 @@ export function useArtistModal() {
 
   return {
     artistModalOpen,
-    artists,
+    artistConcerts,
     openArtistModal,
     closeArtistModal
   }

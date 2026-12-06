@@ -90,7 +90,6 @@ const copy = computed(() => {
   return {
     brand: t('loadingBook.brand'),
     brandTail: t('loadingBook.brandTail'),
-    cvTop: t('loadingBook.cvTop'),
     cvTitle: t('loadingBook.cvTitle'),
     cvEn: t('loadingBook.cvEn', p),
     cvHint: t('loadingBook.cvHint'),
@@ -381,7 +380,6 @@ onUnmounted(() => {
 
           <!-- 封面 -->
           <div class="bk-cover" :class="{ open: phase !== 'cover' }" aria-hidden="true">
-            <div class="bk-cv-top">{{ copy.cvTop }}</div>
             <div class="bk-cv-mark">L</div>
             <div class="bk-cv-title">{{ copy.cvTitle }}</div>
             <div class="bk-cv-en">{{ copy.cvEn }}</div>
@@ -590,7 +588,6 @@ onUnmounted(() => {
 }
 @keyframes bk-sheen { 0%,55% { transform: translateX(-100%); } 85%,100% { transform: translateX(100%); } }
 .bk-cover.open { transform: rotateY(-168deg); opacity: 0; }
-.bk-cv-top { font-size: 11px; letter-spacing: .5em; opacity: .75; z-index: 2; }
 .bk-cv-mark { font-family: Georgia, serif; font-style: italic; font-size: 88px; line-height: 1; margin: 8px 0 2px; z-index: 2; }
 .bk-cv-title { font-size: 26px; letter-spacing: .34em; z-index: 2; font-weight: 300; text-align: center; }
 .bk-cv-en { font-family: Georgia, serif; font-style: italic; font-size: 15px; letter-spacing: .16em; opacity: .82; margin-top: 10px; z-index: 2; }
@@ -670,7 +667,6 @@ onUnmounted(() => {
   .bk-quote { font-size: 10px; line-height: 1.5; }
   .bk-page-num { bottom: 12px; right: 18px; font-size: 9px; }
   .bk-cover::before { inset: 10px; }
-  .bk-cv-top { font-size: 8px; letter-spacing: .34em; }
   .bk-cv-mark { font-size: 62px; }
   .bk-cv-title { font-size: clamp(15px, 4.6vw, 20px); letter-spacing: .2em; }
   .bk-cv-en { font-size: 11px; letter-spacing: .08em; }

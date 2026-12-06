@@ -4,17 +4,17 @@ import { ref, computed, watch } from 'vue'
 import { useArtistModal } from '~/composables/useArtistModal'
 import { useAppI18n } from '~/composables/useI18n'
 
-const { artistModalOpen, artists, closeArtistModal } = useArtistModal()
+const { artistModalOpen, artistConcerts, closeArtistModal } = useArtistModal()
 const { currentData } = useAppI18n()
 
 /** 搜索关键词 · search keyword */
 const artistSearch = ref('')
 
-/** 过滤后的艺人（大小写不敏感，兼容中英文）· filtered artists, case-insensitive */
-const filteredArtists = computed(() => {
+/** 按场内艺人搜索演唱会（大小写不敏感，兼容中英文）· filtered concerts by artist name */
+const filteredArtistConcerts = computed(() => {
   const q = artistSearch.value.trim().toLowerCase()
-  if (!q) return artists.value
-  return artists.value.filter(a => a.name.toLowerCase().includes(q))
+  if (!q) return artistConcerts.value
+  return artistConcerts.value.filter(c => c.names.some(name => name.toLowerCase().includes(q)))
 })
 
 // 每次打开清空上次搜索 · reset search on open
@@ -42,10 +42,12 @@ watch(artistModalOpen, (open) => {
         </div>
       </div>
       <div class="artist-list" id="artistList">
-        <div v-if="filteredArtists.length === 0" class="artist-empty">{{ currentData.artistModal.empty }}</div>
-        <div v-for="artist in filteredArtists" :key="artist.name" class="artist-item">
-          <span class="artist-name">{{ artist.name }}</span>
-          <span class="artist-count">{{ artist.count }}{{ currentData.artistModal.countSuffix }}</span>
+        <div v-if="filteredArtistConcerts.length === 0" class="artist-empty">{{ currentData.artistModal.empty }}</div>
+        <div v-for="concert in filteredArtistConcerts" :key="concert.id" class="artist-item">
+          <span class="artist-name">{{ concert.names.join('、') }}</span>
+          <span class="artist-concert-meta">
+            {{ [concert.date, concert.time].filter(Boolean).join(' ') }}<template v-if="concert.concertName"> · {{ concert.concertName }}</template>
+          </span>
         </div>
       </div>
     </div>

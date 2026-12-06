@@ -18,7 +18,7 @@
 - **Book loader**: the desktop catalog title `.bk-a` changed from a fixed `128px` to a flexible `max-width: 300px`, so long titles are no longer truncated early.
 - **HTML compression**: normalized strong ETag with `If-None-Match` → 304; compressed buffers cached by the **original HTML hash** (deliberately separate from the ETag to avoid cross-user leakage); `Cache-Control: private, no-cache`; `generatedAt` is fixed at process start so hashes stay stable within one process.
 - **Guestbook moderation**: messages and replies are written with `is_approved=0` (pending review); public GET only returns approved content; after a successful message post the form shows a green "Message submitted, pending review" notice.
-- **Tests**: 31 unit files / 449 cases and 10 E2E suites / 72 cases, all passing. See [`../test/README.md`](../test/README.md).
+- **Tests**: 31 unit files / 452 cases and 10 E2E suites / 72 cases, all passing. See [`../test/README.md`](../test/README.md).
 
 ## 1. Project Overview
 
@@ -57,7 +57,7 @@ Key principles:
 | Styling | `public/css/main.css` (hand-written utilities; Google Fonts `@import` and the legacy spinner removed), Font Awesome 6.4.0 (CDN, loaded at `bodyClose`) |
 | First paint | Full-screen book-style loader (SSR-emitted + inlined critical CSS), Nitro `render:response` dynamic HTML brotli / gzip compression, system font-stack fallback |
 | SEO | Nuxt built-in `useSeoMeta` / `useHead` (multilingual hreflang / og:locale) + static `robots.txt` / `sitemap.xml` |
-| Testing | Vitest (unit tests, happy-dom, **31 files / 449 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 72 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
+| Testing | Vitest (unit tests, happy-dom, **31 files / 452 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 72 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
 
 ### Core Dependencies (package.json)
 
@@ -157,7 +157,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # Recursively generates 600px thumbnails under public/concert/ (_thumb.jpg, idempotent; npm run thumbs)
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO validation scripts (run directly via node)
 ├── test/                      # Tests
-│   ├── unit/                  # Vitest unit tests (31 files / 449 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
+│   ├── unit/                  # Vitest unit tests (31 files / 452 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
 │   ├── e2e/                   # Playwright end-to-end tests (10 suites / 72 cases, desktop/mobile projects + fixture DB seed)
 │   │   ├── book-loader.spec.ts   # Loader copy / catalog / theme first sentence / fade-out / narrow viewport
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s throttling, critical path, noscript & HTML compression semantics
@@ -362,7 +362,7 @@ npm run preview    # Preview production build
 node .output/server/index.mjs  # Start the production build directly (use PORT, e.g. $env:PORT='3100')
 npm run generate   # Generate static site (SSG)
 npm run db:seed    # Initialize local empty database (DROP + CREATE, ⚠️ destructive)
-npm run test       # Run unit tests (vitest run, 31 files / 449 cases)
+npm run test       # Run unit tests (vitest run, 31 files / 452 cases)
 npm run test:watch # Run tests in watch mode
 npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 72 cases; seeds the fixture DB and boots an isolated dev server)
 npx playwright test --list     # List cases only, to verify suite / case counts
