@@ -85,8 +85,13 @@ export default {
   },
 
   artistModal: {
-    title: '藝人',
+    title: '藝人檔案',
+    kicker: 'ARCHIVE',
     searchPlaceholder: '搜尋藝人...',
+    allYears: '全部年份',
+    monthSuffix: '月',
+    yearFilterLabel: '年份篩選',
+    closeLabel: '關閉藝人檔案',
     empty: '沒有符合的藝人'
   },
 

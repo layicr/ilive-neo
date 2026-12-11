@@ -88,8 +88,13 @@ export default {
   },
 
   artistModal: {
-    title: '艺人',
+    title: '艺人档案',
+    kicker: 'ARCHIVE',
     searchPlaceholder: '搜索艺人...',
+    allYears: '全部年份',
+    monthSuffix: '月',
+    yearFilterLabel: '年份筛选',
+    closeLabel: '关闭艺人档案',
     empty: '没有匹配的艺人'
   },
 

@@ -175,6 +175,18 @@
 | UI-068 HTML 压缩语义 | 带 `Accept-Encoding: br` 请求首页与不存在的路径；再用响应 ETag 带 `If-None-Match` 重请求 | 首页 200 且 `content-encoding: br`、正文可解压、`Vary` 含 `Accept-Encoding`、带强 `ETag` 且 `Cache-Control` 含 `private`；`If-None-Match` 命中返回 304、body 为空、无 `content-encoding`；404 错误页保持明文；`br;q=0` 时首页不压缩 |
 | UI-069 桌面目录标题宽度 | 1440×900 打开首页，观察加载页左页目录中较长的演唱会名称 | `.bk-a` 的 `max-width` 为 300px；较长标题完整显示（`scrollWidth <= clientWidth`），不再被省略号截断 |
 
+## 19. 艺人档案弹窗（2026-12-08 新增）
+
+> 入口：页头统计区的「艺人」卡片（`.stat-card.artists`）。可自动化：`test/e2e/ue-interaction.spec.ts`（桌面）与 `test/e2e/mobile-responsive.spec.ts`（Pixel 5）。
+
+| 用例 | 步骤 | 预期结果 |
+|------|------|----------|
+| UI-072 打开与档案头栏 | 点击「艺人」卡片 | `.artist-modal.active` 出现；标题为「艺人档案」，`ARCHIVE` 小字可见；**不显示**副标题「按演唱会时间倒序 · 场内歌手与团队已去重」 |
+| UI-073 时间轴内容 | 查看右侧列表 | 每场演唱会一行（`.artist-timeline-row`），按日期倒序；左侧大号日期数字 + 月份；艺人名为「歌手 + 团队」场内去重后用 `·` 分隔；行为轻量分隔线，不做卡片堆叠 |
+| UI-074 年份筛选 | 点击左侧年份按钮，再点「全部年份」 | 列表只保留该年份演唱会且仍按日期倒序；按钮显示各年份场次数；「全部年份」恢复所有行；当前年份高亮 |
+| UI-075 搜索过滤 | 在搜索框输入艺人关键词 / 不存在的关键词 / 清空 | 只保留名字命中的演唱会行；无匹配显示空态文案；清空恢复全部行；搜索与年份筛选可叠加 |
+| UI-076 移动端适配 | ≤768px 视口打开弹窗 | 左侧年份栏转为顶部横向滚动胶囊，搜索框与关闭按钮可用；行内日期/名字/副标题不溢出视口；关闭后弹窗隐藏 |
+
 ## 最近回归记录
 
 - 2026-08-22：SSR 修复后全量回归 —— 首屏 200 无 DOMParser 报错、`/api/data` 与详情接口双语正常、404/400 正常。（[ ] 其余用例待逐项勾选）
@@ -244,3 +256,8 @@
   - [x] UI-068：HTML 压缩改为归一化强 ETag + `If-None-Match` → 304 + 原始哈希缓存键；`slow-network.spec.ts` 定向回归通过
   - [x] UI-017：歌单 / 视频外链服务端 + 客户端双重协议白名单，`javascript:` 等伪协议被丢弃；单测覆盖
   - [x] 注释与测试文档同步后的全量回归：`npm test` 31 文件 / 447 用例全通过；`npx playwright test --reporter=line` 10 套件 / 72 用例全通过（desktop 64 + mobile 8）
+- 2026-12-08：艺人档案弹窗重设计 ——
+  - [x] UI-072：弹窗标题为「艺人档案」，`ARCHIVE` 小字可见；副标题「按演唱会时间倒序 · 场内歌手与团队已去重」已从模板与三语文案移除
+  - [x] UI-073 / UI-074 / UI-075：桌面 E2E 动态读取 `/api/data` 基准，验证时间轴行数与倒序、年份筛选和「全部年份」恢复、艺人搜索与空态，1/1 通过
+  - [x] UI-076：Pixel 5 移动端 E2E 验证年份栏 `display:flex`、行数按当前库动态断言、横向无溢出与触摸关闭，1/1 通过
+  - [x] 定向命令：`PLAYWRIGHT_USE_EDGE=1 npx playwright test test/e2e/ue-interaction.spec.ts test/e2e/mobile-responsive.spec.ts --grep "艺人档案" --reporter=line` → 2/2 通过；单元测试口径仍为 31 文件 / 452 用例

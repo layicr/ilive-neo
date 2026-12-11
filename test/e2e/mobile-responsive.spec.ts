@@ -99,6 +99,30 @@ test.describe('Pixel 5 移动端（393×851，触摸）', () => {
     await expect(page.locator('#songlistModal')).not.toHaveClass(/show/)
   })
 
+  test('艺人档案弹窗：年份导航横向排列且窄屏无溢出，可触摸关闭', async ({ page }) => {
+    await gotoHome(page, '/')
+
+    const total = await page.evaluate(async () => {
+      const res = await fetch('/api/data?lang=zh-CN')
+      const json = await res.json()
+      return (json?.data?.concerts ?? []).length as number
+    })
+    expect(total).toBeGreaterThan(0)
+
+    await page.locator('.stat-card.artists').tap()
+    const modal = page.locator('#artistModal')
+    await expect(modal).toHaveClass(/active/)
+    await expect(page.locator('.artist-timeline-row')).toHaveCount(total)
+    expect(
+      await page.locator('.artist-year-rail').evaluate((el) => getComputedStyle(el).display)
+    ).toBe('flex')
+
+    await page.waitForTimeout(700)
+    await expectNoHorizontalOverflow(page, 'Pixel 5 艺人档案弹窗')
+    await page.locator('#closeArtistModal').tap()
+    await expect(modal).not.toHaveClass(/active/)
+  })
+
   test('滚动后返回顶部按钮可用（触摸）', async ({ page }) => {
     await gotoHome(page, '/')
 

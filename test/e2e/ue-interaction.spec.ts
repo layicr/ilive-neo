@@ -196,6 +196,74 @@ test.describe('UE · 模态与筛选交互', () => {
     await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
   })
 
+  test('艺人档案弹窗：时间轴倒序、年份筛选、搜索与副标题已移除', async ({ page }) => {
+    await gotoHome(page, '/')
+
+    // 动态基准：E2E 可能复用已启动的 dev server（fixture 库或生产库），不硬编码场次数
+    const baseline = await page.evaluate(async () => {
+      const res = await fetch('/api/data?lang=zh-CN')
+      const json = await res.json()
+      const concerts: Array<{ artist?: string; team?: string; date?: string; time?: string }> =
+        json?.data?.concerts ?? []
+      const years = [...new Set(concerts.map((c) => String(c.date ?? '').slice(0, 4)).filter(Boolean))]
+        .sort((a, b) => b.localeCompare(a))
+      const sorted = [...concerts].sort((a, b) =>
+        `${b.date ?? ''}${b.time ?? ''}`.localeCompare(`${a.date ?? ''}${a.time ?? ''}`)
+      )
+      return {
+        concerts,
+        years,
+        total: concerts.length,
+        latestDay: String(sorted[0]?.date ?? '').split(/[.\-/]/)[2] ?? '',
+        latestArtist: String(sorted[0]?.artist ?? '').split(/[、,]/)[0] ?? ''
+      }
+    })
+    expect(baseline.total).toBeGreaterThan(0)
+
+    await page.locator('.stat-card.artists').click()
+    const modal = page.locator('#artistModal')
+    await expect(modal).toHaveClass(/active/)
+    await expect(page.locator('#artistModalTitle')).toHaveText('艺人档案')
+    await expect(page.locator('.artist-modal-subtitle')).toHaveCount(0)
+    await expect(modal).not.toContainText('按演唱会时间倒序')
+
+    const rows = page.locator('.artist-timeline-row')
+    await expect(rows).toHaveCount(baseline.total)
+    await expect(page.locator('.artist-year-button')).toHaveCount(baseline.years.length + 1)
+    if (baseline.latestDay) {
+      await expect(rows.first().locator('.artist-timeline-day')).toHaveText(baseline.latestDay)
+    }
+    if (baseline.latestArtist) {
+      await expect(rows.first()).toContainText(baseline.latestArtist)
+    }
+
+    const targetYear = baseline.years[0]
+    if (targetYear) {
+      const yearCount = baseline.concerts.filter((c) => String(c.date ?? '').startsWith(targetYear)).length
+      await page.locator('.artist-year-button').filter({ hasText: targetYear }).click()
+      await expect(rows).toHaveCount(yearCount)
+      for (const month of await rows.locator('.artist-timeline-month').allTextContents()) {
+        expect(month).toMatch(/月$/)
+      }
+      await page.locator('.artist-year-button').filter({ hasText: '全部年份' }).click()
+      await expect(rows).toHaveCount(baseline.total)
+    }
+
+    const keyword = baseline.latestArtist || '五月天'
+    const expectedMatches = baseline.concerts.filter((c) =>
+      `${c.artist ?? ''}、${c.team ?? ''}`.includes(keyword)
+    ).length
+    await page.locator('#artistSearchInput').fill(keyword)
+    await expect(rows).toHaveCount(expectedMatches)
+    if (expectedMatches > 0) await expect(rows.first()).toContainText(keyword)
+    await page.locator('#artistSearchInput').fill('不存在的艺人')
+    await expect(rows).toHaveCount(0)
+    await expect(modal).toContainText('没有匹配的艺人')
+
+    await page.locator('#closeArtistModal').click()
+    await expect(modal).not.toHaveClass(/active/)
+  })
+
   test('画廊模态：可打开、切换下一张、关闭', async ({ page }) => {
     await gotoHome(page, '/')
 

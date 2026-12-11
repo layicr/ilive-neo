@@ -7,17 +7,18 @@
 
 ---
 
-## 0. 最近更新（2026-11-29）
+## 0. 最近更新（2026-12-08）
 
 > 以下为最新实现口径；正文各章节中若与此摘要有差异，以本节为准。
 
-- **数据模型 / 统计口径**：`concerts` 新增 `team_i18n`（团队列表，同一 JSON 内各语言以「、」分隔成员）；生产库已执行迁移，**21 条 concert 记录全部填充**。`totalArtists` 现为 `artist + team` 拆分后并集去重（当前 **38**）；艺人弹窗按**场次**去重计数，标题三语为「艺人 / 藝人 / Artists」。SEO 艺人名同样取自歌手与团队并集。
+- **数据模型 / 统计口径**：`concerts` 含 `team_i18n`（团队列表，同一 JSON 内各语言以「、」分隔成员）；本地生产库现有 **22 场**，`team_i18n` 已填充。`totalArtists` 为 `artist + team` 按「、」拆分后的并集去重（当前 **46**，仅统计 `zh-CN` 名称），SEO 艺人名同口径。
+- **艺人档案弹窗**：点击「艺人」统计卡打开「艺人档案 / 时间轴」；每场演唱会一行、按演出时间倒序，艺人名取歌手 + 团队并在场内去重后用 `·` 分隔；左侧年份导航可筛选（含「全部年份」），搜索按行内艺人过滤；窄屏年份导航转为横向滚动胶囊。副标题「按演唱会时间倒序 · 场内歌手与团队已去重」已移除；`aggregateArtistShows` 仍保留供统计 / 测试使用。
 - **统计卡与弹窗交互**：场次 / 城市 / 艺人三张统计卡增加按压 + 涟漪反馈（颜色随卡片主题）；城市弹窗与票根弹窗支持 `Esc` 关闭；票根弹窗搜索框与关闭按钮同行、按钮在右，搜索按艺人 / 演唱会名 / 日期 / 地点过滤。
 - **歌单弹窗**：列表改为 `@tanstack/vue-virtual` 按行虚拟滚动；搜索 150ms 防抖；歌单 / 视频外链经服务端 + 客户端双重协议白名单（`sanitizeHref`）清洗，`javascript:` 等伪协议会被丢弃。
 - **书册加载页**：PC 目录标题 `.bk-a` 由固定 `128px` 放宽为弹性 `max-width: 300px`，长标题不再过早截断。
 - **HTML 压缩**：按归一化内容生成强 ETag，`If-None-Match` 命中返回 304；压缩 Buffer 以原始 HTML 哈希为缓存键（与 ETag 分离，避免串用户）；响应声明 `Cache-Control: private, no-cache`，`generatedAt` 固定为进程级以保证同一进程内哈希稳定。
 - **留言板审核**：主留言与回复写入均为 `is_approved=0`（待审核），公开列表仅返回已通过内容；主留言发布成功后表单下方显示绿色「留言已提交，等待审核」提示。
-- **测试**：单测 31 文件 / 452 用例、E2E 10 套件 / 72 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
+- **测试**：单测 31 文件 / 452 用例、E2E 10 套件 / 74 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
 
 ## 1. 项目简介
 
@@ -55,7 +56,7 @@
 | 样式 | `public/css/main.css`（手写工具类，已移除 Google Fonts `@import` 与旧 spinner）、Font Awesome 6.4.0（CDN，`bodyClose` 加载） |
 | 首屏 | 全屏书册加载页（SSR 直出 + 内联关键 CSS）、Nitro `render:response` 动态 HTML brotli / gzip 压缩、系统字体栈兜底 |
 | SEO | Nuxt 内置 `useSeoMeta` / `useHead`（多语言 hreflang / og:locale）+ 静态 `robots.txt` / `sitemap.xml` |
-| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 452 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 72 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
+| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 452 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 74 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
 
 ### 核心依赖（package.json）
 
@@ -77,9 +78,10 @@ ilive_neo/
 │   ├── app.vue                # 根组件（NuxtPage + 全局错误处理 + 全站语言 SEO：html lang/hreflang/og:locale）
 │   ├── pages/
 │   │   └── index.vue          # 首页「组合根」：SEO / JSON-LD、初始化编排、body 滚动锁 + 与内容区同级的 <SiteLoader />（363 行）
-│   ├── components/            # 首页拆分出的展示组件（18 个，自 index.vue 抽出，各自直连共享 composable）
+│   ├── components/            # 首页拆分出的展示组件（19 个，自 index.vue 抽出，各自直连共享 composable）
 │   │   ├── AlbumShowcase.vue      # 3D 专辑轮播（含封面缩略图 + @error 回退）
 │   │   ├── TicketModal.vue        # 票根模态（@tanstack/vue-virtual 按行虚拟滚动；搜索框+关闭按钮同行居右；Esc 关闭）
+│   │   ├── ArtistModal.vue        # 艺人档案弹窗（年份导航 + 时间轴；行内艺人去重、搜索、移动端横向年份胶囊）
 │   │   ├── CityModal.vue / GalleryModal.vue / VideoModal.vue / SonglistModal.vue
 │   │   │                          # CityModal 支持 Esc 关闭；SonglistModal 按行虚拟滚动 + 150ms 搜索防抖 + 外链白名单
 │   │   ├── HeroSection.vue / StoriesSection.vue / StatsCards.vue / TimelineSection.vue
@@ -95,6 +97,7 @@ ilive_neo/
 │   │   ├── useTimeline.ts     # 时间线渲染
 │   │   ├── useNavigation.ts   # 角色导航滚动
 │   │   ├── useTicketModal.ts  # 票务模态框
+│   │   ├── useArtistModal.ts  # 艺人档案弹窗共享态 + 按演唱会构建时间轴列表（ESC 关闭）
 │   │   ├── useAlbumShowcase.ts  # 专辑展示轮播（GSAP）
 │   │   ├── useMusic.ts        # 背景音乐播放/暂停
 │   │   ├── useKeyboard.ts     # 键盘手势
@@ -110,7 +113,7 @@ ilive_neo/
 │   │   └── guestbook.ts       # 留言板领域模型（GuestbookMessage / GuestbookReply / GuestbookPage）
 │   └── utils/
 │       ├── config.ts          # 全局配置常量 CONFIG
-│       ├── index.ts           # 工具函数（safeHtml / 时间格式化 / pickLocale / localize* / computeCityConcertCounts / firstSentence）
+│       ├── index.ts           # 工具函数（safeHtml / 时间格式化 / pickLocale / localize* / computeCityConcertCounts / firstSentence / splitArtistNames / buildArtistConcertList / aggregateArtistShows）
 │       ├── thumb.ts           # 缩略图工具（thumbSrc：.jpg → _thumb.jpg；onThumbError：缺失回退原图）
 │       └── seo.ts             # SEO 纯函数（hreflang / og:locale / 描述模板 / serializeJsonLd 安全序列化）
 ├── i18n/                      # [根目录] 多语言文案（@nuxtjs/i18n v10 布局，langDir 相对此目录）
@@ -156,10 +159,10 @@ ilive_neo/
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO 校验脚本（node 直接运行）
 ├── test/                      # 测试
 │   ├── unit/                  # Vitest 单元测试（31 文件 / 452 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
-│   ├── e2e/                   # Playwright 端到端测试（10 套件 / 72 用例，桌面/移动双 project + fixture 库种子）
+│   ├── e2e/                   # Playwright 端到端测试（10 套件 / 74 用例，桌面/移动双 project + fixture 库种子）
 │   │   ├── book-loader.spec.ts   # 书册加载页三语文案 / 目录 / 主题首句 / 淡出 / 窄视口
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s 限速、首屏关键路径、noscript 与 HTML 压缩语义
-│   ├── ui-tests.md            # UI 验收清单（手动 + 自动化，第 18 节为加载页与慢网）
+│   ├── ui-tests.md            # UI 验收清单（手动 + 自动化，第 18 节加载页/慢网，第 19 节艺人档案）
 │   └── unit-tests.md / README.md
 └── doc/
     ├── README_DEV.md          # 本文档（中文）
@@ -173,7 +176,7 @@ ilive_neo/
 ### 4.1 前端启动链路（Vue 化）
 
 不再有经典脚本注入器。`app/pages/index.vue` 已由「巨型单文件」收敛为**组合根**（363 行，原 1374 行），
-各展示区块拆为 `app/components/` 下的 **18 个子组件**；共享状态由 composable 的 `useState` 提供，
+各展示区块拆为 `app/components/` 下的 **19 个子组件**；共享状态由 composable 的 `useState` 提供，
 **子组件直接调用即可，无需 props 透传**：
 
 ```
@@ -183,7 +186,7 @@ app/pages/index.vue（组合根：只做协调）
   ├─ watch(currentLanguage) → 更新 document.title + 重新应用专辑布局
   ├─ onMounted             → initBgMusic / initDataLayout（时间轴渐显）
   ├─ watch([5 个模态 open 态]) → 任意弹窗打开时锁定 body 滚动（须留在协调层，不可下放到子模态）
-  ├─ <template>            → 组合 18 个子组件 + 静态背景圈
+  ├─ <template>            → 组合 19 个子组件 + 静态背景圈
   └─ <SiteLoader />        → 与内容区同级（避免祖先层叠上下文影响 position: fixed 全屏遮罩）
 
 app/components/*.vue（各区块自管状态与生命周期）
@@ -201,7 +204,7 @@ app/app.vue (setup)
 
 - **所有 composable 内的 `useState`/`useAsyncData` 必须懒初始化**（在 composable 函数体内调用，不可在模块顶层），否则 SSR 阶段报 `instance unavailable`。
 - 语言切换**不重新请求 API**：`localizedConcerts` 等 computed 依赖 `currentLanguage`，切换只重算前端派生值，零网络请求。
-- `app/pages/index.vue` 现为**组合根**：只保留页面级 SEO / JSON-LD、初始化编排与 body 滚动锁；交互与展示已拆到 `app/components/` 的 18 个子组件（各自直连共享 composable，**不用 props 透传** open 态，否则会产生响应式副本并与协调层的 watch 失联）。
+- `app/pages/index.vue` 现为**组合根**：只保留页面级 SEO / JSON-LD、初始化编排与 body 滚动锁；交互与展示已拆到 `app/components/` 的 19 个子组件（各自直连共享 composable，**不用 props 透传** open 态，否则会产生响应式副本并与协调层的 watch 失联）。
 - 全站语言 SEO（`<html lang>` / canonical / 3 语言 hreflang / `og:locale`）由 `app/app.vue` **单一发射**（覆盖所有页面）；`index.vue` **不再重复发射 hreflang**，其 SSR `useHead` 只输出本页独有的 JSON-LD。
 - **本地化派生请求级共享（`useData` 的 `app:localized` 快照）**：`localizedConcerts/Cities/Wishes/counts` 写入请求级共享态，首个 `useData()` 实例注册一次同步 `watch`，语言切换**只计算一次**（而非「实例数 × N」次）。⚠️ 同步器的去重标记必须挂在**快照 ref 对象**上（而非 `.value`）—— 若放进会被 SSR 序列化的 `useState`，客户端水合后会误判「已注册」而不再注册 watch，本地化快照永不填充（表现为专辑区空白 / 页面 500）。
 - **统计数字滚动（`app/composables/useCountUp.ts`）**：展示值是 `computed`——未播放时**惰性透传**目标值（不能在 setup 期取快照：SSR 阶段 `useAsyncData` 尚未 resolve 会取到 0，导致 SSR HTML 输出 0 且水合文本不一致）；客户端 `onMounted` 后下一帧归零并播放（默认 5s，easeOutCubic），可传 `repeatMs` 周期重播（首页为 120s）；命中 `prefers-reduced-motion` 时直接显示终值。
@@ -256,6 +259,14 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
   - 悬浮提示文案取自 i18n `tooltips.universe`，三语言（zh-CN / en / zh-Hant）均需维护该 key。
   - 基础样式在 `public/css/main.css` 的 `.xy-btn` / `.xy-icon`（复用 `.music-btn` 的圆形容器与悬浮脉冲动画）。
 
+### 4.5 艺人档案弹窗
+
+- `app/components/ArtistModal.vue` + `app/composables/useArtistModal.ts`：点击艺人统计卡打开；共享态由 `useArtistModal` 提供（`Esc` 关闭与 `index.vue` 的 body 滚动锁保持一致）。
+- 数据来自 `buildArtistConcertList(localizedConcerts)`（`app/utils/index.ts`）：**一行一场演唱会**，`names = splitArtistNames(artist) ∪ splitArtistNames(team)`（场内去重），按 `date + time` 倒序、同时间按 id 倒序。`aggregateArtistShows` 保留给统计 / 单测，不参与时间轴渲染。
+- 交互：左侧年份导航（年份从数据派生，含「全部年份」及场次数）过滤行；搜索在过滤后的行内按 `names` 匹配；每次打开重置搜索与年份。移动端（≤768px）年份栏转为横向滚动胶囊，时间轴保留大号日期数字与行内 `·` 分隔。
+- 文案在 `i18n/locales/*.ts` 的 `artistModal`（`title` / `kicker` / `allYears` / `monthSuffix` / `yearFilterLabel` / `closeLabel` / `empty`）；**不再有 `subtitle`**，请勿复原旧说明文字。
+- 回归：`test/unit/artistModal.test.ts`（纯函数）、`test/e2e/ue-interaction.spec.ts` 与 `test/e2e/mobile-responsive.spec.ts`（桌面 + 移动端；行数从 `/api/data` 动态取基准，不硬编码）。
+
 ---
 
 ## 5. 数据库
@@ -264,7 +275,7 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
 
 | 表 | 说明 |
 |----|------|
-| `concerts` | 演唱会主表（可翻译字段为 `*_i18n` JSON 列，含 `team_i18n` 团队列表；生产库 21 条记录已填充） |
+| `concerts` | 演唱会主表（可翻译字段为 `*_i18n` JSON 列，含 `team_i18n` 团队列表；本地生产库现有 22 场，`team_i18n` 已填充） |
 | `concert_tags` | 演唱会标签（`concert_id` 外键，`tag_i18n`） |
 | `concert_images` | 演唱会图片（`src` + `alt_i18n`） |
 | `concert_songlist` | 演唱会歌单（`seq` 排序 + `name_i18n` + `link`） |
@@ -364,7 +375,7 @@ npm run generate   # 生成静态站点（SSG）
 npm run db:seed    # 初始化本地空库（DROP + CREATE，⚠️ 破坏性）
 npm run test       # 运行单元测试（vitest run，31 文件 / 452 用例）
 npm run test:watch # 监听模式运行测试
-npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 72 用例；自动 seed fixture 库并启动隔离 dev server）
+npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 74 用例；自动 seed fixture 库并启动隔离 dev server）
 npx playwright test --list     # 仅列出用例，核对套件 / 用例数
 npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb.jpg，幂等；新增图片后一键补齐）
 ```

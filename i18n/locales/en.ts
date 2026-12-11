@@ -85,8 +85,13 @@ export default {
   },
 
   artistModal: {
-    title: 'Artists',
+    title: 'Artist Archive',
+    kicker: 'ARCHIVE',
     searchPlaceholder: 'Search artists...',
+    allYears: 'All years',
+    monthSuffix: '',
+    yearFilterLabel: 'Filter by year',
+    closeLabel: 'Close artist archive',
     empty: 'No matching artists'
   },
 

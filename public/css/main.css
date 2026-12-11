@@ -2066,7 +2066,7 @@ body {
     font-weight: 500;
 }
 
-/* ==================== 艺人列表模态 · Artist modal ==================== */
+/* ==================== 艺人档案模态 · Artist archive modal ==================== */
 .artist-modal {
     display: none;
     position: fixed;
@@ -2087,117 +2087,446 @@ body {
 
 .artist-modal-content {
     position: relative;
-    width: 90%;
-    max-width: 600px;
-    max-height: 85vh;
-    background: linear-gradient(135deg, rgba(26, 26, 46, 0.92) 0%, rgba(22, 33, 62, 0.92) 100%);
-    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    width: min(1040px, 92vw);
+    max-height: 86vh;
+    background: linear-gradient(135deg, rgba(15, 18, 38, 0.97) 0%, rgba(22, 33, 62, 0.97) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 0 30px rgba(72, 81, 173, 0.2);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(72, 81, 173, 0.25);
 }
 
-.artist-modal-header {
-    background: linear-gradient(90deg, #4851ad, #637ec5);
-    padding: 20px 30px;
+.artist-modal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 30px 20px;
     color: white;
-    text-align: center;
+    background: linear-gradient(90deg, rgba(72, 81, 173, 0.96), rgba(99, 126, 197, 0.82));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex: 0 0 auto;
+}
+
+.artist-modal-heading {
+    min-width: 0;
+}
+
+.artist-modal-kicker {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .artist-modal-title {
     margin: 0;
-    font-size: 1.3rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.artist-modal-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.artist-modal-search {
+    width: 260px;
+    margin-top: 0;
+}
+
+.artist-modal-search .songlist-search-input {
+    padding: 10px 38px 10px 14px;
+    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
 }
 
 .artist-modal-close {
-    position: absolute;
-    top: 15px;
-    right: 20px;
+    position: static;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
     color: white;
-    font-size: 32px;
+    font-size: 30px;
     font-weight: bold;
     cursor: pointer;
-    z-index: 10;
-    transition: color 0.3s ease;
-    width: 40px;
-    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     border: none;
     background: transparent;
+    transition: color 0.3s ease, background 0.3s ease;
 }
 
 .artist-modal-close:hover {
     color: #ff6b6b;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.35);
 }
 
-.artist-list {
-    padding: 20px 30px 30px 30px;
-    max-height: calc(85vh - 130px);
+.artist-archive-body {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.artist-year-rail {
+    padding: 22px 16px;
+    background: rgba(8, 10, 26, 0.38);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
     overflow-y: auto;
+}
+
+.artist-year-summary {
+    padding: 0 8px 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.artist-year-summary-label {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.artist-year-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.artist-year-stats span {
+    white-space: nowrap;
+}
+
+.artist-year-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.7);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.artist-year-button:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.artist-year-button.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(72, 81, 173, 0.85), rgba(99, 126, 197, 0.55));
+    box-shadow: inset 3px 0 0 rgba(160, 180, 255, 0.9);
+}
+
+.artist-year-count {
+    font-size: 0.72rem;
+    opacity: 0.7;
+}
+
+.artist-timeline {
+    position: relative;
+    min-height: 0;
+    padding: 10px 30px 26px 28px;
+    overflow-y: auto;
+}
+
+.artist-timeline::before {
+    content: '';
+    position: absolute;
+    left: 78px;
+    top: 24px;
+    bottom: 26px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(99, 126, 197, 0.08), rgba(99, 126, 197, 0.45), rgba(99, 126, 197, 0.08));
+    pointer-events: none;
+}
+
+.artist-timeline-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.artist-timeline-row:last-child {
+    border-bottom: none;
+}
+
+.artist-timeline-row::after {
+    content: '';
+    position: absolute;
+    left: 71px;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #7b92df;
+    border: 3px solid #141a35;
+    transform: translateY(-50%);
+}
+
+.artist-timeline-date {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    align-items: flex-end;
 }
 
-.artist-list::-webkit-scrollbar {
+.artist-timeline-day {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #f2f4ff;
+}
+
+.artist-timeline-month {
+    margin-top: 5px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.artist-timeline-info {
+    min-width: 0;
+}
+
+.artist-timeline-names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #e8ebff;
+    overflow-wrap: anywhere;
+}
+
+.artist-timeline-separator {
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.32);
+}
+
+.artist-timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.56);
+}
+
+.artist-timeline-meta-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.artist-timeline-meta-divider {
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.artist-year-rail::-webkit-scrollbar,
+.artist-timeline::-webkit-scrollbar {
     width: 8px;
 }
 
-.artist-list::-webkit-scrollbar-track {
+.artist-year-rail::-webkit-scrollbar-track,
+.artist-timeline::-webkit-scrollbar-track {
     background: rgba(0, 0, 0, 0.2);
     border-radius: 4px;
 }
 
-.artist-list::-webkit-scrollbar-thumb {
+.artist-year-rail::-webkit-scrollbar-thumb,
+.artist-timeline::-webkit-scrollbar-thumb {
     background: rgba(72, 81, 173, 0.6);
     border-radius: 4px;
 }
 
-.artist-list::-webkit-scrollbar-thumb:hover {
-    background: rgba(72, 81, 173, 0.8);
-}
-
-.artist-item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 16px 18px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.artist-item:hover {
-    transform: translateX(5px);
-    background: rgba(72, 81, 173, 0.15);
-}
-
-.artist-name {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #e0e0e0;
-    letter-spacing: 0.3px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.artist-concert-meta {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 500;
+.artist-year-rail::-webkit-scrollbar-thumb:hover,
+.artist-timeline::-webkit-scrollbar-thumb:hover {
+    background: rgba(72, 81, 173, 0.85);
 }
 
 .artist-empty {
-    padding: 40px 0;
+    padding: 60px 20px;
     text-align: center;
     color: rgba(255, 255, 255, 0.5);
     font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+    .artist-modal-content {
+        width: 95vw;
+        max-height: 92vh;
+        border-radius: 14px;
+    }
+
+    .artist-modal-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 18px 18px 16px;
+    }
+
+    .artist-modal-title {
+        padding-right: 42px;
+        font-size: 1.3rem;
+    }
+
+    .artist-modal-tools {
+        width: 100%;
+    }
+
+    .artist-modal-search {
+        width: auto;
+        flex: 1 1 auto;
+    }
+
+    .artist-modal-close {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+    }
+
+    .artist-archive-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .artist-year-rail {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 16px;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex: 0 0 auto;
+        scrollbar-width: none;
+    }
+
+    .artist-year-rail::-webkit-scrollbar {
+        display: none;
+    }
+
+    .artist-year-summary {
+        display: none;
+    }
+
+    .artist-year-button {
+        width: auto;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 7px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        font-size: 0.82rem;
+    }
+
+    .artist-year-button.active {
+        box-shadow: none;
+        border-color: rgba(160, 180, 255, 0.55);
+    }
+
+    .artist-year-count {
+        margin-left: 4px;
+    }
+
+    .artist-timeline {
+        padding: 8px 18px 22px;
+    }
+
+    .artist-timeline::before {
+        left: 51px;
+    }
+
+    .artist-timeline-row {
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .artist-timeline-row::after {
+        left: 44px;
+        width: 11px;
+        height: 11px;
+        border-width: 2px;
+    }
+
+    .artist-timeline-day {
+        font-size: 1.6rem;
+    }
+
+    .artist-timeline-names {
+        gap: 4px;
+        font-size: 0.95rem;
+    }
+
+    .artist-timeline-meta {
+        gap: 4px 8px;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .artist-modal-title {
+        font-size: 1.18rem;
+    }
+
+    .artist-modal-kicker {
+        font-size: 0.6rem;
+    }
+
+    .artist-timeline {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .artist-timeline::before {
+        left: 45px;
+    }
+
+    .artist-timeline-row {
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .artist-timeline-row::after {
+        left: 38px;
+    }
+
+    .artist-timeline-day {
+        font-size: 1.45rem;
+    }
 }
 
 .modal {

@@ -8,11 +8,12 @@
 
 ---
 
-## 0. Latest Changes (2026-11-29)
+## 0. Latest Changes (2026-12-08)
 
 > This summary is the current source of truth; where later chapters differ, prefer this section.
 
-- **Data model / stats**: `concerts` gained `team_i18n` (team members per locale, separated by `、` inside each JSON value); the production database has been migrated and **all 21 concert rows populated**. `totalArtists` is now the deduplicated union of `artist` and `team` (currently **38**); the artist modal counts **per concert** (no double-counting) and its title is "Artists / 藝人 / 艺人" across locales. SEO artist names also use the union.
+- **Data model / stats**: `concerts` has `team_i18n` (team members per locale, separated by `、` inside each JSON value); the local production database now holds **22 concerts**, all with `team_i18n` populated. `totalArtists` is the deduplicated union of `artist` and `team` split on `、` (currently **46**, counting `zh-CN` names only); SEO artist names use the same union.
+- **Artist archive modal**: clicking the Artists stat card opens the "Artist Archive / timeline" layout: one row per concert, newest first, with deduplicated `artist + team` names joined by `·`; the left year rail filters rows (plus "All years"), search matches names in each row, and narrow viewports switch the rail to a horizontal scrolling pill list. The subtitle "按演唱会时间倒序 · 场内歌手与团队已去重" has been removed; `aggregateArtistShows` remains for stats / tests.
 - **Stat cards & modals**: the Concerts / Cities / Artists cards have press + ripple feedback (color follows the card theme); city and ticket modals close on `Esc`; the ticket modal has the search box and close button on the same row with the button on the right, filtering by artist / concert name / date / venue.
 - **Songlist modal**: row-based virtualization via `@tanstack/vue-virtual`, a 150ms search debounce, and server + client protocol allow-listing (`sanitizeHref`) for songlist / video URLs (`javascript:` and similar are dropped).
 - **Book loader**: the desktop catalog title `.bk-a` changed from a fixed `128px` to a flexible `max-width: 300px`, so long titles are no longer truncated early.
@@ -57,7 +58,7 @@ Key principles:
 | Styling | `public/css/main.css` (hand-written utilities; Google Fonts `@import` and the legacy spinner removed), Font Awesome 6.4.0 (CDN, loaded at `bodyClose`) |
 | First paint | Full-screen book-style loader (SSR-emitted + inlined critical CSS), Nitro `render:response` dynamic HTML brotli / gzip compression, system font-stack fallback |
 | SEO | Nuxt built-in `useSeoMeta` / `useHead` (multilingual hreflang / og:locale) + static `robots.txt` / `sitemap.xml` |
-| Testing | Vitest (unit tests, happy-dom, **31 files / 452 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 72 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
+| Testing | Vitest (unit tests, happy-dom, **31 files / 452 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 74 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
 
 ### Core Dependencies (package.json)
 
@@ -79,9 +80,10 @@ ilive_neo/
 │   ├── app.vue                # Root component (NuxtPage + global error handling + site-wide language SEO: html lang/canonical/hreflang/og:locale)
 │   ├── pages/
 │   │   └── index.vue          # Homepage "composition root": SEO / JSON-LD, init orchestration, body scroll lock + <SiteLoader /> as a sibling of the content (363 lines)
-│   ├── components/            # Homepage blocks extracted from index.vue (18 components; each calls shared composables directly)
+│   ├── components/            # Homepage blocks extracted from index.vue (19 components; each calls shared composables directly)
 │   │   ├── AlbumShowcase.vue      # 3D album carousel (cover thumbnails + @error fallback)
 │   │   ├── TicketModal.vue        # Ticket modal (@tanstack/vue-virtual row-based virtual scroll; search box + close button on the same row, button on the right; Esc to close)
+│   │   ├── ArtistModal.vue        # Artist archive modal (year rail + timeline; deduped artists per row, search, horizontal year pills on mobile)
 │   │   ├── CityModal.vue / GalleryModal.vue / VideoModal.vue / SonglistModal.vue
 │   │   │                          # CityModal: Esc to close; SonglistModal: virtual rows + 150ms search debounce + link allow-list
 │   │   ├── HeroSection.vue / StoriesSection.vue / StatsCards.vue / TimelineSection.vue
@@ -97,6 +99,7 @@ ilive_neo/
 │   │   ├── useTimeline.ts     # Timeline rendering
 │   │   ├── useNavigation.ts   # Section navigation scrolling
 │   │   ├── useTicketModal.ts  # Ticket modal
+│   │   ├── useArtistModal.ts  # Artist archive modal shared state + per-concert timeline builder (Esc to close)
 │   │   ├── useAlbumShowcase.ts  # Album showcase carousel (GSAP)
 │   │   ├── useMusic.ts        # Background music play/pause
 │   │   ├── useKeyboard.ts     # Keyboard gestures
@@ -112,7 +115,7 @@ ilive_neo/
 │   │   └── guestbook.ts       # Guestbook domain models (GuestbookMessage / GuestbookReply / GuestbookPage)
 │   └── utils/
 │       ├── config.ts          # Global configuration constants CONFIG
-│       ├── index.ts           # Utility functions (safeHtml / time formatting / pickLocale / localize* / computeCityConcertCounts / firstSentence)
+│       ├── index.ts           # Utility functions (safeHtml / time formatting / pickLocale / localize* / computeCityConcertCounts / firstSentence / splitArtistNames / buildArtistConcertList / aggregateArtistShows)
 │       ├── thumb.ts           # Thumbnail helpers (thumbSrc: .jpg → _thumb.jpg; onThumbError: fall back to the full image)
 │       └── seo.ts             # SEO pure functions (hreflang / og:locale / description templates / serializeJsonLd for XSS-safe JSON-LD)
 ├── i18n/                      # [Root] Locale messages (@nuxtjs/i18n v10 layout, langDir resolves relative to this dir)
@@ -158,10 +161,10 @@ ilive_neo/
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO validation scripts (run directly via node)
 ├── test/                      # Tests
 │   ├── unit/                  # Vitest unit tests (31 files / 452 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
-│   ├── e2e/                   # Playwright end-to-end tests (10 suites / 72 cases, desktop/mobile projects + fixture DB seed)
+│   ├── e2e/                   # Playwright end-to-end tests (10 suites / 74 cases, desktop/mobile projects + fixture DB seed)
 │   │   ├── book-loader.spec.ts   # Loader copy / catalog / theme first sentence / fade-out / narrow viewport
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s throttling, critical path, noscript & HTML compression semantics
-│   ├── ui-tests.md            # UI acceptance checklist (manual + automated; section 18 covers loader & slow network)
+│   ├── ui-tests.md            # UI acceptance checklist (manual + automated; section 18 loader/slow network, section 19 artist archive)
 │   └── unit-tests.md / README.md
 └── doc/
     ├── README_DEV.md          # This document (Chinese)
@@ -174,7 +177,7 @@ ilive_neo/
 
 ### 4.1 Frontend Bootstrap Chain (Vue-based)
 
-No more classic script injectors. `app/pages/index.vue` has been slimmed from a monolith into a **composition root** (363 lines, was 1374): every presentation block lives in one of **18 components** under `app/components/`. Shared state comes from composables' `useState`, so **components call them directly — no props plumbing**:
+No more classic script injectors. `app/pages/index.vue` has been slimmed from a monolith into a **composition root** (363 lines, was 1374): every presentation block lives in one of **19 components** under `app/components/`. Shared state comes from composables' `useState`, so **components call them directly — no props plumbing**:
 
 ```
 app/pages/index.vue (composition root: coordination only)
@@ -183,7 +186,7 @@ app/pages/index.vue (composition root: coordination only)
   ├─ watch(currentLanguage) → update document.title + re-apply the album layout
   ├─ onMounted             → initBgMusic / initDataLayout (timeline reveal)
   ├─ watch([5 modal open flags]) → lock body scroll whenever any modal opens (must stay in the coordinator)
-  ├─ <template>            → composes the 18 components + the static background circles
+  ├─ <template>            → composes the 19 components + the static background circles
   └─ <SiteLoader />        → sibling of the content (avoids ancestor stacking contexts breaking position: fixed)
 
 app/components/*.vue (each block owns its state & lifecycle)
@@ -201,7 +204,7 @@ Key points:
 
 - **All `useState`/`useAsyncData` inside composables must be lazy-initialized** (called within the composable function body, never at module level), otherwise SSR throws `instance unavailable`.
 - **Language switching does NOT re-request the API**: `localizedConcerts` and other computed values depend on `currentLanguage`; switching only recalculates frontend-derived values with zero network requests.
-- `app/pages/index.vue` is now a **composition root**: it keeps only page-level SEO / JSON-LD, init orchestration and the body-scroll-lock. Interaction and presentation live in the 18 components under `app/components/`, each calling shared composables **directly** — do **not** pass `open` flags down as props (that creates reactive copies and desyncs from the coordinator's watchers).
+- `app/pages/index.vue` is now a **composition root**: it keeps only page-level SEO / JSON-LD, init orchestration and the body-scroll-lock. Interaction and presentation live in the 19 components under `app/components/`, each calling shared composables **directly** — do **not** pass `open` flags down as props (that creates reactive copies and desyncs from the coordinator's watchers).
 - Site-wide language SEO (`<html lang>` / canonical / 3-language hreflang / `og:locale`) is emitted **once** by `app/app.vue` (it covers every page); `index.vue` no longer re-emits hreflang — its SSR `useHead` only outputs this page's own JSON-LD.
 - **Localized derivation is shared per request (`app:localized` snapshot in `useData`)**: `localizedConcerts/Cities/Wishes/counts` are written into request-scoped shared state; the first `useData()` instance registers the sync `watch` once, so a locale switch computes **once** instead of "instances × N" times. ⚠️ The dedup flag must live on the **snapshot ref object** (not on `.value`) — if it is stored in a serialized `useState`, the client mis-reads it after hydration as "already registered", never registers the watch, and the localized snapshot stays empty (album area blank / page 500).
 - **Statistic count-up (`app/composables/useCountUp.ts`)**: the displayed value is a `computed` — while not playing it **lazily passes through** the target. Never snapshot the target during setup: `useAsyncData` has not resolved yet at SSR time, so a snapshot yields 0, making the SSR HTML emit 0 and mismatching on hydration. After `onMounted` the next frame resets to 0 and plays (default 5s, easeOutCubic); pass `repeatMs` for periodic replay (120s on the homepage); `prefers-reduced-motion` skips the animation and shows the final value.
@@ -256,6 +259,14 @@ The bottom-right floating area of the homepage has two round buttons, both rende
   - The hover tooltip text comes from the i18n key `tooltips.universe`, which must be maintained across all three languages (zh-CN / en / zh-Hant).
   - Base styles live in `public/css/main.css` under `.xy-btn` / `.xy-icon` (reusing the `.music-btn` round container and the hover pulse animation).
 
+### 4.5 Artist Archive Modal
+
+- `app/components/ArtistModal.vue` + `app/composables/useArtistModal.ts`: opened from the Artists stat card; shared state lives in `useArtistModal` (`Esc` close and the `index.vue` body-scroll lock stay in sync).
+- Data comes from `buildArtistConcertList(localizedConcerts)` (`app/utils/index.ts`): **one row per concert**, `names = splitArtistNames(artist) ∪ splitArtistNames(team)` (deduped within the concert), sorted by `date + time` descending with id as tie-break. `aggregateArtistShows` remains for stats / tests and is not used by the timeline.
+- Interaction: the left year rail (years derived from data, plus "All years" with counts) filters rows; search matches `names` within the filtered rows; both reset on open. On narrow viewports (≤768px) the rail becomes a horizontal scrolling pill list, while the timeline keeps the large date number and inline `·` separators.
+- Copy lives under `artistModal` in `i18n/locales/*.ts` (`title` / `kicker` / `allYears` / `monthSuffix` / `yearFilterLabel` / `closeLabel` / `empty`); there is **no `subtitle` key** — do not restore the old explanatory line.
+- Regressions: `test/unit/artistModal.test.ts` (pure functions), `test/e2e/ue-interaction.spec.ts` and `test/e2e/mobile-responsive.spec.ts` (desktop + mobile; row counts are read dynamically from `/api/data`, never hardcoded).
+
 ---
 
 ## 5. Database
@@ -264,7 +275,7 @@ The bottom-right floating area of the homepage has two round buttons, both rende
 
 | Table | Description |
 |----|------|
-| `concerts` | Concert main table (translatable fields are `*_i18n` JSON columns, including `team_i18n`; production has all 21 rows populated) |
+| `concerts` | Concert main table (translatable fields are `*_i18n` JSON columns, including `team_i18n`; local production DB now holds 22 concerts, all with `team_i18n` populated) |
 | `concert_tags` | Concert tags (`concert_id` FK, `tag_i18n`) |
 | `concert_images` | Concert images (`src` + `alt_i18n`) |
 | `concert_songlist` | Concert song list (`seq` ordering + `name_i18n` + `link`) |
@@ -364,7 +375,7 @@ npm run generate   # Generate static site (SSG)
 npm run db:seed    # Initialize local empty database (DROP + CREATE, ⚠️ destructive)
 npm run test       # Run unit tests (vitest run, 31 files / 452 cases)
 npm run test:watch # Run tests in watch mode
-npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 72 cases; seeds the fixture DB and boots an isolated dev server)
+npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 74 cases; seeds the fixture DB and boots an isolated dev server)
 npx playwright test --list     # List cases only, to verify suite / case counts
 npm run thumbs     # Generate missing thumbnails under public/concert/ (_thumb.jpg, idempotent; run after adding images)
 ```
