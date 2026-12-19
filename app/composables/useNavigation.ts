@@ -16,6 +16,14 @@ function getBackToTopVisible() {
 function getCityModalOpen() {
   return useSharedState<boolean>('nav:cityModalOpen', () => false)
 }
+/** 足迹地图弹窗（城市弹窗第一层）· tour map modal (first layer of the city popup) */
+function getTourMapOpen() {
+  return useSharedState<boolean>('nav:tourMapOpen', () => false)
+}
+/** 城市列表点选后请求地图定位的城市 · focus request from the city list to the tour map */
+function getTourMapFocus() {
+  return useSharedState<{ city: string; nonce: number } | null>('nav:tourMapFocus', () => null)
+}
 function getVideoModalOpen() {
   return useSharedState<boolean>('nav:videoModalOpen', () => false)
 }
@@ -45,7 +53,30 @@ function initScrollListener(): () => void {
   return () => window.removeEventListener('scroll', onScroll)
 }
 
-/** 打开城市模态框 · Open city modal */
+/**
+ * 打开足迹地图弹窗 · Open the tour map modal
+ * @description 城市统计卡的入口：先展示「足迹地图」，列表由地图内再打开（openCityModal）。
+ *              Entry from the city stat card: show the tour map first; the list opens from inside it.
+ */
+function openTourMap(): void {
+  getCityModalOpen().value = false
+  getTourMapOpen().value = true
+}
+
+/** 关闭足迹地图弹窗（连同其上的城市列表）· Close the tour map modal (and the city list on top of it) */
+function closeTourMap(): void {
+  getCityModalOpen().value = false
+  getTourMapOpen().value = false
+}
+
+/** 从城市列表点选城市：收起列表并请求地图定位到该城市 · pick a city: close list + ask the map to focus it */
+function focusTourMapCity(city: string): void {
+  if (!city) return
+  getTourMapFocus().value = { city, nonce: Date.now() }
+  getCityModalOpen().value = false
+}
+
+/** 打开城市模态框 · Open city list modal (on top of the tour map) */
 function openCityModal(): void {
   const cityModalOpen = getCityModalOpen()
   cityModalOpen.value = true
@@ -85,6 +116,8 @@ function closeVideoModal(): void {
 export function useNavigation() {
   const backToTopVisible = getBackToTopVisible()
   const cityModalOpen = getCityModalOpen()
+  const tourMapOpen = getTourMapOpen()
+  const tourMapFocus = getTourMapFocus()
   const videoModalOpen = getVideoModalOpen()
   const videoModalUrl = getVideoModalUrl()
   const videoModalTitle = getVideoModalTitle()
@@ -118,10 +151,15 @@ export function useNavigation() {
   return {
     backToTopVisible,
     cityModalOpen,
+    tourMapOpen,
+    tourMapFocus,
     videoModalOpen,
     videoModalUrl,
     videoModalTitle,
     backToTop,
+    openTourMap,
+    closeTourMap,
+    focusTourMapCity,
     openCityModal,
     closeCityModal,
     openVideoModal,

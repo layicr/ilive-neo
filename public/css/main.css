@@ -24,6 +24,24 @@ body {
     overflow-x: clip;
 }
 
+/* 右上角操作区：全局搜索 + 语言切换 · top-right actions: global search + language switcher */
+.top-actions {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.top-actions .language-switcher {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: auto;
+}
+
 .language-switcher {
     position: fixed;
     top: 20px;
@@ -1691,6 +1709,23 @@ body {
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
 }
 
+/* 全局搜索定位到时间轴场次时的高亮闪烁 · flash the timeline item located by global search */
+.timeline-item.search-hit .timeline-content {
+    animation: searchHitFlash 1.8s ease;
+}
+
+@keyframes searchHitFlash {
+    0% {
+        box-shadow: 0 0 0 0 rgba(72, 81, 173, 0.55), 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    25% {
+        box-shadow: 0 0 0 6px rgba(72, 81, 173, 0.35), 0 0 42px rgba(99, 126, 197, 0.6);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(72, 81, 173, 0), 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+}
+
 /* ==================== 演唱会热度标记（点赞前三，跟在歌手名后）· Hot badge ==================== */
 .concert-hot {
     display: inline-flex;
@@ -2353,6 +2388,20 @@ body {
     color: rgba(255, 255, 255, 0.25);
 }
 
+.artist-video-link {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.artist-video-link i {
+    font-size: 12px;
+}
+
 .artist-year-rail::-webkit-scrollbar,
 .artist-timeline::-webkit-scrollbar {
     width: 8px;
@@ -2656,10 +2705,22 @@ body {
         letter-spacing: -8px;
     }
 
+    /* 右上角操作区 - 移动端位置调整 */
+    .top-actions {
+        top: 15px;
+        right: 15px;
+        gap: 8px;
+    }
+
     /* 语言切换器 - 移动端位置调整 */
     .language-switcher {
         top: 15px;
         right: 15px;
+    }
+
+    .top-actions .language-switcher {
+        top: auto;
+        right: auto;
     }
 
     .lang-trigger {

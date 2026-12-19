@@ -2,7 +2,8 @@
 /**
  * 统计卡片 · Stats cards
  * @description 三张卡片从 0 计数到真实值（useCountUp 自带 SSR 透传与定时器生命周期，须原地保留这 3 次调用）；
- *              点击分别打开城市 / 艺人 / 票根弹窗（共享态，直接调用）。三张卡带同款涟漪按压反馈。
+ *              点击分别打开城市 / 艺人 / 票根弹窗（共享态，直接调用）；城市卡先打开「足迹地图」弹窗，
+ *              城市列表由地图内再打开。三张卡带同款涟漪按压反馈。
  */
 import { useCountUp } from '~/composables/useCountUp'
 import { useData } from '~/composables/useData'
@@ -12,7 +13,7 @@ import { useArtistModal } from '~/composables/useArtistModal'
 import { useAppI18n } from '~/composables/useI18n'
 
 const { stats } = useData()
-const { openCityModal } = useNavigation()
+const { openTourMap } = useNavigation()
 const { openTicketModal } = useTicketModal()
 const { openArtistModal } = useArtistModal()
 const { currentData } = useAppI18n()
@@ -40,7 +41,7 @@ function spawnRipple(e: PointerEvent): void {
 <template>
   <section class="social-stats" id="influencer">
     <div class="stats-grid">
-      <div class="stat-card cities" id="city-card" @click="openCityModal" @pointerdown="spawnRipple">
+      <div class="stat-card cities" id="city-card" @click="openTourMap" @pointerdown="spawnRipple">
         <div class="stat-number" id="total-cities">{{ citiesCount }}</div>
         <div class="stat-label" id="cities-label">{{ currentData.citiesLabel }}</div>
       </div>
@@ -48,7 +49,7 @@ function spawnRipple(e: PointerEvent): void {
         <div class="stat-number" id="total-artists">{{ artistsCount }}</div>
         <div class="stat-label" id="artists-label">{{ currentData.artistsLabel }}</div>
       </div>
-      <div class="stat-card total" @click="openTicketModal" @pointerdown="spawnRipple">
+      <div class="stat-card total" @click="openTicketModal()" @pointerdown="spawnRipple">
         <div class="stat-number" id="total-concerts">{{ concertsCount }}</div>
         <div class="stat-label" id="total-label">{{ currentData.concertsLabel }}</div>
       </div>

@@ -38,6 +38,8 @@ Thumbs.db
 test-results/
 .codebuddy/
 
+.workbuddy-ai/
+
 bak/
 test/report
 

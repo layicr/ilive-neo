@@ -30,7 +30,7 @@ const { dataReady, dataError, error: dataFetchError, localizedConcerts, seo } = 
 const { initBgMusic } = useMusic()
 const { galleryOpen } = useGallery()
 const { songlistOpen } = useSonglist()
-const { cityModalOpen, videoModalOpen } = useNavigation()
+const { cityModalOpen, tourMapOpen, videoModalOpen } = useNavigation()
 const { sortedConcerts, initTimelineReveal } = useTimeline()
 const { selectedAlbumIndex, applyCarouselLayout } = useAlbumShowcase()
 const { ticketModalOpen } = useTicketModal()
@@ -314,7 +314,7 @@ watch(sortedConcerts, () => {
 })
 
 // 模态框打开时锁定 body 滚动 · lock body scroll when any modal open
-watch([cityModalOpen, videoModalOpen, galleryOpen, songlistOpen, ticketModalOpen, artistModalOpen], (vals) => {
+watch([tourMapOpen, cityModalOpen, videoModalOpen, galleryOpen, songlistOpen, ticketModalOpen, artistModalOpen], (vals) => {
   const anyOpen = vals.some(v => v)
   if (typeof document !== 'undefined') {
     document.body.style.overflow = anyOpen ? 'hidden' : ''
@@ -325,7 +325,11 @@ watch([cityModalOpen, videoModalOpen, galleryOpen, songlistOpen, ticketModalOpen
 
 <template>
   <div>
-    <LanguageSwitcher />
+    <!-- 右上角操作区：全局搜索 + 语言切换 · top-right actions: global search + language switcher -->
+    <div class="top-actions">
+      <GlobalSearch />
+      <LanguageSwitcher />
+    </div>
     <MusicPlayer />
 
     <div class="background-circles">
@@ -347,7 +351,10 @@ watch([cityModalOpen, videoModalOpen, galleryOpen, songlistOpen, ticketModalOpen
     <!-- 时间轴（已拆分为 TimelineSection） · Timeline -->
     <TimelineSection />
 
-    <!-- 城市列表模态（已拆分为 CityModal） · City modal -->
+    <!-- 足迹地图模态（城市弹窗第一层，先于城市列表弹出） · Tour map modal -->
+    <TourMapModal />
+
+    <!-- 城市列表模态（叠在地图之上） · City list modal -->
     <CityModal />
 
     <!-- 艺人列表模态（已拆分为 ArtistModal，含搜索） · Artist modal -->

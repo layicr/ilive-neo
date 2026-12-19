@@ -13,7 +13,7 @@ import { useAppI18n } from '~/composables/useI18n'
 import { safeHtml, pickHotConcertIds } from '~/utils'
 import { thumbSrc, onThumbError } from '~/utils/thumb'
 
-const { sortedConcerts, visibleIds } = useTimeline()
+const { sortedConcerts, visibleIds, searchHitId } = useTimeline()
 const { localizedConcerts, toggleLike } = useData()
 const { openGallery } = useGallery()
 const { openSonglistModal, prefetchSonglist, prefetchInitialSonglists, scheduleSonglistWarmup } = useSonglist()
@@ -63,7 +63,7 @@ async function onToggleLike(concert: { id: number }): Promise<void> {
       v-for="(concert, index) in sortedConcerts"
       :key="concert.id"
       class="timeline-item"
-      :class="{ visible: visibleIds[concert.id] }"
+      :class="{ visible: visibleIds[concert.id], 'search-hit': searchHitId === concert.id }"
       :data-concert-id="concert.id"
       :style="{ animationDelay: index * 0.1 + 's' }"
     >

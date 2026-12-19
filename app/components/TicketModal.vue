@@ -13,17 +13,16 @@ import { useTimeline } from '~/composables/useTimeline'
 import { useAppI18n } from '~/composables/useI18n'
 import { thumbSrc, onThumbError } from '~/utils/thumb'
 
-const { ticketModalOpen, closeTicketModal } = useTicketModal()
+const { ticketModalOpen, closeTicketModal, ticketSearch } = useTicketModal()
 const { sortedConcerts } = useTimeline()
 const { currentData } = useAppI18n()
 
-/** 场次搜索（本地态）：按艺人 / 演唱会名 / 日期 / 地点过滤 · filter tickets locally */
-const ticketSearch = ref('')
+/** 场次搜索（共享态，页头全局搜索可预填）：按艺人 / 团队成员 / 演唱会名 / 日期 / 地点过滤 · filter tickets */
 const filteredConcerts = computed(() => {
   const q = ticketSearch.value.trim().toLowerCase()
   if (!q) return sortedConcerts.value
   return sortedConcerts.value.filter((c) =>
-    [c.artist, c.concertName, c.date, c.location].some((field) =>
+    [c.artist, c.team, c.concertName, c.date, c.location].some((field) =>
       String(field ?? '').toLowerCase().includes(q)
     )
   )
@@ -113,7 +112,6 @@ onUnmounted(() => {
 // When the modal opens, the container resizes from 0; recompute columns/row height and refresh the virtualizer.
 watch(ticketModalOpen, (open) => {
   if (open) {
-    ticketSearch.value = ''
     nextTick(() => {
       computeColumns()
       computeRowHeight()

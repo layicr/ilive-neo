@@ -82,14 +82,20 @@ test.describe('Pixel 5 移动端（393×851，触摸）', () => {
   test('打开城市弹窗与歌单模态后仍无横向溢出，且可触摸关闭', async ({ page }) => {
     await gotoHome(page, '/')
 
-    // 移动端打开城市弹窗的入口是城市统计卡 #city-card（#cityList 内的条目在窄屏下不参与展示）
+    // 移动端打开城市弹窗的入口是城市统计卡 #city-card：先弹足迹地图，再由地图内打开城市列表
     await page.locator('#city-card').tap()
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await page.waitForTimeout(700)
+    await expectNoHorizontalOverflow(page, 'Pixel 5 足迹地图弹窗')
+    await page.locator('#tourMapCityListBtn').tap()
     await expect(page.locator('#cityModal')).toHaveClass(/active/)
     // 等模态淡入 / 位移动画（transition 0.4s）结束：动画期间坐标漂移会让 tap 被 .city-modal-header 拦截
     await page.waitForTimeout(700)
     await expectNoHorizontalOverflow(page, 'Pixel 5 城市弹窗')
     await page.locator('#closeCityModal').tap()
     await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await page.locator('#closeTourMap').tap()
+    await expect(page.locator('#tourMapModal')).not.toHaveClass(/active/)
 
     await page.locator('.timeline-item[data-concert-id="1"] .songlist-btn').tap()
     await expect(page.locator('#songlistModal')).toHaveClass(/show/)
@@ -102,10 +108,14 @@ test.describe('Pixel 5 移动端（393×851，触摸）', () => {
   test('艺人档案弹窗：年份导航横向排列且窄屏无溢出，可触摸关闭', async ({ page }) => {
     await gotoHome(page, '/')
 
-    const total = await page.evaluate(async () => {
+    const { total, videoCount } = await page.evaluate(async () => {
       const res = await fetch('/api/data?lang=zh-CN')
       const json = await res.json()
-      return (json?.data?.concerts ?? []).length as number
+      const concerts: Array<{ videoUrl?: string | null }> = json?.data?.concerts ?? []
+      return {
+        total: concerts.length,
+        videoCount: concerts.filter((c) => Boolean(c.videoUrl)).length
+      }
     })
     expect(total).toBeGreaterThan(0)
 
@@ -119,6 +129,19 @@ test.describe('Pixel 5 移动端（393×851，触摸）', () => {
 
     await page.waitForTimeout(700)
     await expectNoHorizontalOverflow(page, 'Pixel 5 艺人档案弹窗')
+
+    const videoLinks = modal.locator('.artist-video-link')
+    await expect(videoLinks).toHaveCount(videoCount)
+    if (videoCount > 0) {
+      await expect(videoLinks.first()).toHaveAttribute('target', '_blank')
+      const [popup] = await Promise.all([
+        page.waitForEvent('popup'),
+        videoLinks.first().tap()
+      ])
+      expect(popup.url()).not.toBe(page.url())
+      await popup.close()
+    }
+
     await page.locator('#closeArtistModal').tap()
     await expect(modal).not.toHaveClass(/active/)
   })

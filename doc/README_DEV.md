@@ -7,18 +7,19 @@
 
 ---
 
-## 0. 最近更新（2026-12-08）
+## 0. 最近更新（2026-12-19）
 
 > 以下为最新实现口径；正文各章节中若与此摘要有差异，以本节为准。
 
 - **数据模型 / 统计口径**：`concerts` 含 `team_i18n`（团队列表，同一 JSON 内各语言以「、」分隔成员）；本地生产库现有 **22 场**，`team_i18n` 已填充。`totalArtists` 为 `artist + team` 按「、」拆分后的并集去重（当前 **46**，仅统计 `zh-CN` 名称），SEO 艺人名同口径。
 - **艺人档案弹窗**：点击「艺人」统计卡打开「艺人档案 / 时间轴」；每场演唱会一行、按演出时间倒序，艺人名取歌手 + 团队并在场内去重后用 `·` 分隔；左侧年份导航可筛选（含「全部年份」），搜索按行内艺人过滤；窄屏年份导航转为横向滚动胶囊。副标题「按演唱会时间倒序 · 场内歌手与团队已去重」已移除；`aggregateArtistShows` 仍保留供统计 / 测试使用。
+- **艺人档案视频入口**：时间轴每行若该场 `video_url_i18n` 有值（经服务端 `sanitizeLocalizedHref` 白名单清洗、按当前语言选取），在演出时间 / 日期后显示一个 28px 圆形视频图标按钮；按钮不显示文字，`buttons.openVideo` 仅用于无障碍标签与悬停提示。点击以 `target="_blank"` 新标签页打开外链，并带 `noopener noreferrer`；无视频链接的场次不渲染该按钮。
 - **统计卡与弹窗交互**：场次 / 城市 / 艺人三张统计卡增加按压 + 涟漪反馈（颜色随卡片主题）；城市弹窗与票根弹窗支持 `Esc` 关闭；票根弹窗搜索框与关闭按钮同行、按钮在右，搜索按艺人 / 演唱会名 / 日期 / 地点过滤。
 - **歌单弹窗**：列表改为 `@tanstack/vue-virtual` 按行虚拟滚动；搜索 150ms 防抖；歌单 / 视频外链经服务端 + 客户端双重协议白名单（`sanitizeHref`）清洗，`javascript:` 等伪协议会被丢弃。
 - **书册加载页**：PC 目录标题 `.bk-a` 由固定 `128px` 放宽为弹性 `max-width: 300px`，长标题不再过早截断。
 - **HTML 压缩**：按归一化内容生成强 ETag，`If-None-Match` 命中返回 304；压缩 Buffer 以原始 HTML 哈希为缓存键（与 ETag 分离，避免串用户）；响应声明 `Cache-Control: private, no-cache`，`generatedAt` 固定为进程级以保证同一进程内哈希稳定。
 - **留言板审核**：主留言与回复写入均为 `is_approved=0`（待审核），公开列表仅返回已通过内容；主留言发布成功后表单下方显示绿色「留言已提交，等待审核」提示。
-- **测试**：单测 31 文件 / 452 用例、E2E 10 套件 / 74 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
+- **测试**：单测 31 文件 / 453 用例、E2E 10 套件 / 74 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
 
 ## 1. 项目简介
 
@@ -56,7 +57,7 @@
 | 样式 | `public/css/main.css`（手写工具类，已移除 Google Fonts `@import` 与旧 spinner）、Font Awesome 6.4.0（CDN，`bodyClose` 加载） |
 | 首屏 | 全屏书册加载页（SSR 直出 + 内联关键 CSS）、Nitro `render:response` 动态 HTML brotli / gzip 压缩、系统字体栈兜底 |
 | SEO | Nuxt 内置 `useSeoMeta` / `useHead`（多语言 hreflang / og:locale）+ 静态 `robots.txt` / `sitemap.xml` |
-| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 452 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 74 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
+| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 453 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 74 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
 
 ### 核心依赖（package.json）
 
@@ -81,7 +82,7 @@ ilive_neo/
 │   ├── components/            # 首页拆分出的展示组件（19 个，自 index.vue 抽出，各自直连共享 composable）
 │   │   ├── AlbumShowcase.vue      # 3D 专辑轮播（含封面缩略图 + @error 回退）
 │   │   ├── TicketModal.vue        # 票根模态（@tanstack/vue-virtual 按行虚拟滚动；搜索框+关闭按钮同行居右；Esc 关闭）
-│   │   ├── ArtistModal.vue        # 艺人档案弹窗（年份导航 + 时间轴；行内艺人去重、搜索、移动端横向年份胶囊）
+│   │   ├── ArtistModal.vue        # 艺人档案弹窗（年份导航 + 时间轴；行内艺人去重、搜索、移动端横向年份胶囊、有 videoUrl 时的行内视频图标外链）
 │   │   ├── CityModal.vue / GalleryModal.vue / VideoModal.vue / SonglistModal.vue
 │   │   │                          # CityModal 支持 Esc 关闭；SonglistModal 按行虚拟滚动 + 150ms 搜索防抖 + 外链白名单
 │   │   ├── HeroSection.vue / StoriesSection.vue / StatsCards.vue / TimelineSection.vue
@@ -97,7 +98,7 @@ ilive_neo/
 │   │   ├── useTimeline.ts     # 时间线渲染
 │   │   ├── useNavigation.ts   # 角色导航滚动
 │   │   ├── useTicketModal.ts  # 票务模态框
-│   │   ├── useArtistModal.ts  # 艺人档案弹窗共享态 + 按演唱会构建时间轴列表（ESC 关闭）
+│   │   ├── useArtistModal.ts  # 艺人档案弹窗共享态 + 按演唱会构建时间轴列表（含 videoUrl 透传，ESC 关闭）
 │   │   ├── useAlbumShowcase.ts  # 专辑展示轮播（GSAP）
 │   │   ├── useMusic.ts        # 背景音乐播放/暂停
 │   │   ├── useKeyboard.ts     # 键盘手势
@@ -158,7 +159,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # 递归遍历 public/concert/ 生成 600px 缩略图（_thumb.jpg，幂等；npm run thumbs）
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO 校验脚本（node 直接运行）
 ├── test/                      # 测试
-│   ├── unit/                  # Vitest 单元测试（31 文件 / 452 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
+│   ├── unit/                  # Vitest 单元测试（31 文件 / 453 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
 │   ├── e2e/                   # Playwright 端到端测试（10 套件 / 74 用例，桌面/移动双 project + fixture 库种子）
 │   │   ├── book-loader.spec.ts   # 书册加载页三语文案 / 目录 / 主题首句 / 淡出 / 窄视口
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s 限速、首屏关键路径、noscript 与 HTML 压缩语义
@@ -263,6 +264,7 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
 
 - `app/components/ArtistModal.vue` + `app/composables/useArtistModal.ts`：点击艺人统计卡打开；共享态由 `useArtistModal` 提供（`Esc` 关闭与 `index.vue` 的 body 滚动锁保持一致）。
 - 数据来自 `buildArtistConcertList(localizedConcerts)`（`app/utils/index.ts`）：**一行一场演唱会**，`names = splitArtistNames(artist) ∪ splitArtistNames(team)`（场内去重），按 `date + time` 倒序、同时间按 id 倒序。`aggregateArtistShows` 保留给统计 / 单测，不参与时间轴渲染。
+- 视频入口：`useArtistModal` 把当前语言的 `videoUrl` 一并传入 `buildArtistConcertList`（条目类型为 `videoUrl: string | null`，空串按 `null` 处理）；`ArtistModal.vue` 仅在有值时于元信息行（时间 / 日期之后）渲染 `.artist-video-link`。该按钮复用 `.video-link-btn` 的渐变外观，在 `public/css/main.css` 的 `.artist-video-link` 中收敛为 28px 圆形纯图标（`fas fa-video`、12px），`target="_blank"` + `rel="noopener noreferrer"` 打开新标签页；按钮内不显示文字。文案复用 `i18n` 的 `buttons.openVideo`（打开视频 / Open Video / 打開影片）作为无障碍标签与 `title`。服务端 `sanitizeLocalizedHref` 已对 `video_url_i18n` 做协议白名单清洗（`javascript:` 等会被丢弃）。
 - 交互：左侧年份导航（年份从数据派生，含「全部年份」及场次数）过滤行；搜索在过滤后的行内按 `names` 匹配；每次打开重置搜索与年份。移动端（≤768px）年份栏转为横向滚动胶囊，时间轴保留大号日期数字与行内 `·` 分隔。
 - 文案在 `i18n/locales/*.ts` 的 `artistModal`（`title` / `kicker` / `allYears` / `monthSuffix` / `yearFilterLabel` / `closeLabel` / `empty`）；**不再有 `subtitle`**，请勿复原旧说明文字。
 - 回归：`test/unit/artistModal.test.ts`（纯函数）、`test/e2e/ue-interaction.spec.ts` 与 `test/e2e/mobile-responsive.spec.ts`（桌面 + 移动端；行数从 `/api/data` 动态取基准，不硬编码）。
@@ -373,7 +375,7 @@ npm run preview    # 预览生产构建
 node .output/server/index.mjs  # 直接启动生产构建（用 PORT 指定端口，如 $env:PORT='3100'）
 npm run generate   # 生成静态站点（SSG）
 npm run db:seed    # 初始化本地空库（DROP + CREATE，⚠️ 破坏性）
-npm run test       # 运行单元测试（vitest run，31 文件 / 452 用例）
+npm run test       # 运行单元测试（vitest run，31 文件 / 453 用例）
 npm run test:watch # 监听模式运行测试
 npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 74 用例；自动 seed fixture 库并启动隔离 dev server）
 npx playwright test --list     # 仅列出用例，核对套件 / 用例数

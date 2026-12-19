@@ -31,7 +31,8 @@ export function useArtistModal() {
       team: c.team,
       concertName: c.concertName,
       date: c.date,
-      time: c.time
+      time: c.time,
+      videoUrl: c.videoUrl
     })))
   )
 

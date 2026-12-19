@@ -235,6 +235,8 @@ export interface ArtistConcertEntry {
   time: string | null
   concertName: string
   names: string[]
+  /** 视频外链（按当前语言选取，无则 null）· external video URL for current locale */
+  videoUrl: string | null
 }
 
 /**
@@ -250,6 +252,7 @@ export function buildArtistConcertList(
     concertName?: string | null
     date?: string | null
     time?: string | null
+    videoUrl?: string | null
   }[]
 ): ArtistConcertEntry[] {
   return concerts
@@ -258,7 +261,8 @@ export function buildArtistConcertList(
       date: String(c.date ?? ''),
       time: c.time ?? null,
       concertName: String(c.concertName ?? ''),
-      names: [...new Set([...splitArtistNames(c.artist), ...splitArtistNames(c.team)])]
+      names: [...new Set([...splitArtistNames(c.artist), ...splitArtistNames(c.team)])],
+      videoUrl: c.videoUrl || null
     }))
     .filter((c) => c.names.length > 0)
     .sort((a, b) => {

@@ -87,6 +87,39 @@ export default {
     concertsSuffix: '场'
   },
 
+  /** 足迹地图弹窗（城市弹窗第一层）· Tour map modal (first layer of the city popup) */
+  tourMap: {
+    kicker: 'Live Tour Map · 现场足迹',
+    title: '我的演唱会足迹',
+    subtitle: 'My Live Journey',
+    statsShows: '已点亮 {shows} 场 · {cities} 城',
+    station: '{idx}/{total} 站',
+    allLit: '全部点亮',
+    ticketKicker: '我的演唱会足迹 · {artist}',
+    ticketVert: '纪念票根',
+    ticketStamp: '我在场',
+    stationSuffix: '站',
+    prev: '上一站',
+    next: '下一站',
+    play: '播放',
+    pause: '暂停',
+    cityList: '城市列表',
+    cityListSub: '共 {cities} 座城市 · {shows} 场演唱会',
+    backToMap: '返回足迹地图',
+    located: '已定位到「{city}」站',
+    close: '关闭',
+    empty: '暂无演唱会数据'
+  },
+
+  /** 页头全局搜索 · header global search */
+  globalSearch: {
+    placeholder: '搜索演唱会 / 艺人 / 城市...',
+    empty: '没有匹配的演唱会',
+    viewAll: '查看全部 {n} 场结果',
+    clear: '清空搜索',
+    members: '乐队成员：'
+  },
+
   artistModal: {
     title: '艺人档案',
     kicker: 'ARCHIVE',

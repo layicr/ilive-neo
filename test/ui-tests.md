@@ -186,6 +186,7 @@
 | UI-074 年份筛选 | 点击左侧年份按钮，再点「全部年份」 | 列表只保留该年份演唱会且仍按日期倒序；按钮显示各年份场次数；「全部年份」恢复所有行；当前年份高亮 |
 | UI-075 搜索过滤 | 在搜索框输入艺人关键词 / 不存在的关键词 / 清空 | 只保留名字命中的演唱会行；无匹配显示空态文案；清空恢复全部行；搜索与年份筛选可叠加 |
 | UI-076 移动端适配 | ≤768px 视口打开弹窗 | 左侧年份栏转为顶部横向滚动胶囊，搜索框与关闭按钮可用；行内日期/名字/副标题不溢出视口；关闭后弹窗隐藏 |
+| UI-077 行内视频入口 | 查看有 `video_url_i18n` 的演唱会行，点击图标 | 时间（无时间时日期）后显示 28px 圆形视频图标按钮、按钮内无文字；无链接的场次不显示；点击在新标签页打开该视频外链（`noopener noreferrer`） |
 
 ## 最近回归记录
 
@@ -260,4 +261,8 @@
   - [x] UI-072：弹窗标题为「艺人档案」，`ARCHIVE` 小字可见；副标题「按演唱会时间倒序 · 场内歌手与团队已去重」已从模板与三语文案移除
   - [x] UI-073 / UI-074 / UI-075：桌面 E2E 动态读取 `/api/data` 基准，验证时间轴行数与倒序、年份筛选和「全部年份」恢复、艺人搜索与空态，1/1 通过
   - [x] UI-076：Pixel 5 移动端 E2E 验证年份栏 `display:flex`、行数按当前库动态断言、横向无溢出与触摸关闭，1/1 通过
-  - [x] 定向命令：`PLAYWRIGHT_USE_EDGE=1 npx playwright test test/e2e/ue-interaction.spec.ts test/e2e/mobile-responsive.spec.ts --grep "艺人档案" --reporter=line` → 2/2 通过；单元测试口径仍为 31 文件 / 452 用例
+  - [x] 定向命令：`PLAYWRIGHT_USE_EDGE=1 npx playwright test test/e2e/ue-interaction.spec.ts test/e2e/mobile-responsive.spec.ts --grep "艺人档案" --reporter=line` → 2/2 通过；单元测试口径为 31 文件 / 452 用例
+- 2026-12-19：艺人档案行内视频入口 ——
+  - [x] UI-077：`buildArtistConcertList` 透传当前语言的 `videoUrl`（空串归为 `null`）；`ArtistModal.vue` 仅在有值时渲染时间后的纯图标按钮，点击新标签页打开外链
+  - [x] 桌面 E2E 按 `/api/data` 动态断言外链数量、`href` / `target` / `rel` / `aria-label`、按钮无文字，并验证 popup 打开；Pixel 5 触摸点击同样打开新标签页且无横向溢出
+  - [x] 定向命令：`PLAYWRIGHT_USE_EDGE=1 npx playwright test test/e2e/ue-interaction.spec.ts test/e2e/mobile-responsive.spec.ts --grep "艺人档案" --reporter=line` → 2/2 通过；`npm test` → 31 文件 / 453 用例全通过

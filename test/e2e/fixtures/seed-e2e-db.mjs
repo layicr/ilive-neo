@@ -66,6 +66,7 @@ async function main() {
     {
       id: 1,
       artist: i18n('五月天', 'Mayday', '五月天'),
+      team: i18n('阿信、怪兽、石头、玛莎、冠佑', 'Ashin、Monster、Stone、Masa、Ming', '阿信、怪獸、石頭、瑪莎、冠佑'),
       name: i18n('诺亚方舟巡回演唱会', 'Noah Ark World Tour', '諾亞方舟巡迴演唱會'),
       theme: i18n('重返鸟巢', 'Back to the Bird Nest', '重返鳥巢'),
       country: i18n('中国', 'China', '中國'),
@@ -147,12 +148,12 @@ async function main() {
 
   for (const c of concerts) {
     await client.execute({
-      sql: `INSERT INTO concerts (id, artist_i18n, concert_name_i18n, theme_i18n, country_i18n,
+      sql: `INSERT INTO concerts (id, artist_i18n, team_i18n, concert_name_i18n, theme_i18n, country_i18n,
               province_i18n, city_i18n, venue_i18n, seat_i18n, price_i18n, date, time, poster,
               description_i18n, video_i18n, video_url_i18n, seq, likes)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       args: [
-        c.id, c.artist, c.name, c.theme, c.country, c.province, c.city, c.venue, c.seat, c.price,
+        c.id, c.artist, c.team ?? null, c.name, c.theme, c.country, c.province, c.city, c.venue, c.seat, c.price,
         c.date, c.time, c.poster, c.description, c.video, c.videoUrl, c.seq, c.likes
       ]
     })

@@ -84,6 +84,39 @@ export default {
     concertsSuffix: '場'
   },
 
+  /** 足跡地圖彈窗（城市彈窗第一層）· Tour map modal (first layer of the city popup) */
+  tourMap: {
+    kicker: 'Live Tour Map · 現場足跡',
+    title: '我的演唱會足跡',
+    subtitle: 'My Live Journey',
+    statsShows: '已點亮 {shows} 場 · {cities} 城',
+    station: '{idx}/{total} 站',
+    allLit: '全部點亮',
+    ticketKicker: '我的演唱會足跡 · {artist}',
+    ticketVert: '紀念票根',
+    ticketStamp: '我在場',
+    stationSuffix: '站',
+    prev: '上一站',
+    next: '下一站',
+    play: '播放',
+    pause: '暫停',
+    cityList: '城市列表',
+    cityListSub: '共 {cities} 座城市 · {shows} 場演唱會',
+    backToMap: '返回足跡地圖',
+    located: '已定位到「{city}」站',
+    close: '關閉',
+    empty: '暫無演唱會數據'
+  },
+
+  /** 頁頭全域搜尋 · header global search */
+  globalSearch: {
+    placeholder: '搜尋演唱會 / 藝人 / 城市...',
+    empty: '沒有符合的演唱會',
+    viewAll: '查看全部 {n} 場結果',
+    clear: '清空搜尋',
+    members: '樂隊成員：'
+  },
+
   artistModal: {
     title: '藝人檔案',
     kicker: 'ARCHIVE',

@@ -84,6 +84,39 @@ export default {
     concertsSuffix: ''
   },
 
+  /** Tour map modal (first layer of the city popup) · 足迹地图弹窗（英文） */
+  tourMap: {
+    kicker: 'Live Tour Map · On-site Footprints',
+    title: 'My Concert Journey',
+    subtitle: 'My Live Journey',
+    statsShows: '{shows} shows · {cities} cities lit',
+    station: 'Stop {idx}/{total}',
+    allLit: 'All lit',
+    ticketKicker: 'My Concert Journey · {artist}',
+    ticketVert: 'SOUVENIR',
+    ticketStamp: 'I WAS THERE',
+    stationSuffix: '',
+    prev: 'Prev',
+    next: 'Next',
+    play: 'Play',
+    pause: 'Pause',
+    cityList: 'Cities',
+    cityListSub: '{shows} concerts · {cities} cities',
+    backToMap: 'Back to tour map',
+    located: 'Located: {city}',
+    close: 'Close',
+    empty: 'No concerts yet'
+  },
+
+  /** Header global search · 页头全局搜索 */
+  globalSearch: {
+    placeholder: 'Search concerts, artists, cities...',
+    empty: 'No matching concerts',
+    viewAll: 'View all {n} results',
+    clear: 'Clear search',
+    members: 'Members: '
+  },
+
   artistModal: {
     title: 'Artist Archive',
     kicker: 'ARCHIVE',

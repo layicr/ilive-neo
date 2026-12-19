@@ -8,18 +8,19 @@
 
 ---
 
-## 0. Latest Changes (2026-12-08)
+## 0. Latest Changes (2026-12-19)
 
 > This summary is the current source of truth; where later chapters differ, prefer this section.
 
 - **Data model / stats**: `concerts` has `team_i18n` (team members per locale, separated by `、` inside each JSON value); the local production database now holds **22 concerts**, all with `team_i18n` populated. `totalArtists` is the deduplicated union of `artist` and `team` split on `、` (currently **46**, counting `zh-CN` names only); SEO artist names use the same union.
 - **Artist archive modal**: clicking the Artists stat card opens the "Artist Archive / timeline" layout: one row per concert, newest first, with deduplicated `artist + team` names joined by `·`; the left year rail filters rows (plus "All years"), search matches names in each row, and narrow viewports switch the rail to a horizontal scrolling pill list. The subtitle "按演唱会时间倒序 · 场内歌手与团队已去重" has been removed; `aggregateArtistShows` remains for stats / tests.
+- **Artist archive video entry**: a timeline row shows a 28px round video-icon button right after the time (or date when no time is set) whenever the concert has `video_url_i18n` (server-side `sanitizeLocalizedHref` allow-listing, picked for the current locale). The button is icon-only; `buttons.openVideo` is used only for the accessible label and hover tooltip. Clicking opens the external URL in a new tab via `target="_blank"` with `noopener noreferrer`; rows without a video URL render no button.
 - **Stat cards & modals**: the Concerts / Cities / Artists cards have press + ripple feedback (color follows the card theme); city and ticket modals close on `Esc`; the ticket modal has the search box and close button on the same row with the button on the right, filtering by artist / concert name / date / venue.
 - **Songlist modal**: row-based virtualization via `@tanstack/vue-virtual`, a 150ms search debounce, and server + client protocol allow-listing (`sanitizeHref`) for songlist / video URLs (`javascript:` and similar are dropped).
 - **Book loader**: the desktop catalog title `.bk-a` changed from a fixed `128px` to a flexible `max-width: 300px`, so long titles are no longer truncated early.
 - **HTML compression**: normalized strong ETag with `If-None-Match` → 304; compressed buffers cached by the **original HTML hash** (deliberately separate from the ETag to avoid cross-user leakage); `Cache-Control: private, no-cache`; `generatedAt` is fixed at process start so hashes stay stable within one process.
 - **Guestbook moderation**: messages and replies are written with `is_approved=0` (pending review); public GET only returns approved content; after a successful message post the form shows a green "Message submitted, pending review" notice.
-- **Tests**: 31 unit files / 452 cases and 10 E2E suites / 72 cases, all passing. See [`../test/README.md`](../test/README.md).
+- **Tests**: 31 unit files / 453 cases and 10 E2E suites / 74 cases, all passing. See [`../test/README.md`](../test/README.md).
 
 ## 1. Project Overview
 
@@ -58,7 +59,7 @@ Key principles:
 | Styling | `public/css/main.css` (hand-written utilities; Google Fonts `@import` and the legacy spinner removed), Font Awesome 6.4.0 (CDN, loaded at `bodyClose`) |
 | First paint | Full-screen book-style loader (SSR-emitted + inlined critical CSS), Nitro `render:response` dynamic HTML brotli / gzip compression, system font-stack fallback |
 | SEO | Nuxt built-in `useSeoMeta` / `useHead` (multilingual hreflang / og:locale) + static `robots.txt` / `sitemap.xml` |
-| Testing | Vitest (unit tests, happy-dom, **31 files / 452 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 74 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
+| Testing | Vitest (unit tests, happy-dom, **31 files / 453 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 74 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
 
 ### Core Dependencies (package.json)
 
@@ -83,7 +84,7 @@ ilive_neo/
 │   ├── components/            # Homepage blocks extracted from index.vue (19 components; each calls shared composables directly)
 │   │   ├── AlbumShowcase.vue      # 3D album carousel (cover thumbnails + @error fallback)
 │   │   ├── TicketModal.vue        # Ticket modal (@tanstack/vue-virtual row-based virtual scroll; search box + close button on the same row, button on the right; Esc to close)
-│   │   ├── ArtistModal.vue        # Artist archive modal (year rail + timeline; deduped artists per row, search, horizontal year pills on mobile)
+│   │   ├── ArtistModal.vue        # Artist archive modal (year rail + timeline; deduped artists per row, search, horizontal year pills on mobile, inline video icon link when videoUrl exists)
 │   │   ├── CityModal.vue / GalleryModal.vue / VideoModal.vue / SonglistModal.vue
 │   │   │                          # CityModal: Esc to close; SonglistModal: virtual rows + 150ms search debounce + link allow-list
 │   │   ├── HeroSection.vue / StoriesSection.vue / StatsCards.vue / TimelineSection.vue
@@ -99,7 +100,7 @@ ilive_neo/
 │   │   ├── useTimeline.ts     # Timeline rendering
 │   │   ├── useNavigation.ts   # Section navigation scrolling
 │   │   ├── useTicketModal.ts  # Ticket modal
-│   │   ├── useArtistModal.ts  # Artist archive modal shared state + per-concert timeline builder (Esc to close)
+│   │   ├── useArtistModal.ts  # Artist archive modal shared state + per-concert timeline builder (passes videoUrl through, Esc to close)
 │   │   ├── useAlbumShowcase.ts  # Album showcase carousel (GSAP)
 │   │   ├── useMusic.ts        # Background music play/pause
 │   │   ├── useKeyboard.ts     # Keyboard gestures
@@ -160,7 +161,7 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # Recursively generates 600px thumbnails under public/concert/ (_thumb.jpg, idempotent; npm run thumbs)
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO validation scripts (run directly via node)
 ├── test/                      # Tests
-│   ├── unit/                  # Vitest unit tests (31 files / 452 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
+│   ├── unit/                  # Vitest unit tests (31 files / 453 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
 │   ├── e2e/                   # Playwright end-to-end tests (10 suites / 74 cases, desktop/mobile projects + fixture DB seed)
 │   │   ├── book-loader.spec.ts   # Loader copy / catalog / theme first sentence / fade-out / narrow viewport
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s throttling, critical path, noscript & HTML compression semantics
@@ -263,6 +264,7 @@ The bottom-right floating area of the homepage has two round buttons, both rende
 
 - `app/components/ArtistModal.vue` + `app/composables/useArtistModal.ts`: opened from the Artists stat card; shared state lives in `useArtistModal` (`Esc` close and the `index.vue` body-scroll lock stay in sync).
 - Data comes from `buildArtistConcertList(localizedConcerts)` (`app/utils/index.ts`): **one row per concert**, `names = splitArtistNames(artist) ∪ splitArtistNames(team)` (deduped within the concert), sorted by `date + time` descending with id as tie-break. `aggregateArtistShows` remains for stats / tests and is not used by the timeline.
+- Video entry: `useArtistModal` passes the current-locale `videoUrl` into `buildArtistConcertList` (entries carry `videoUrl: string | null`; empty strings normalize to `null`). `ArtistModal.vue` renders `.artist-video-link` only when it is present, inline in the meta row right after the time (or date). The button reuses the `.video-link-btn` gradient styling and is narrowed by `.artist-video-link` in `public/css/main.css` to a 28px round icon-only control (`fas fa-video`, 12px) that opens a new tab with `target="_blank"` and `rel="noopener noreferrer"`. No text is rendered inside the button: the i18n key `buttons.openVideo` (Open Video / 打开视频 / 打開影片) supplies the accessible label and `title`. The server applies the `sanitizeLocalizedHref` protocol allow-list to `video_url_i18n` (dropping `javascript:` and similar).
 - Interaction: the left year rail (years derived from data, plus "All years" with counts) filters rows; search matches `names` within the filtered rows; both reset on open. On narrow viewports (≤768px) the rail becomes a horizontal scrolling pill list, while the timeline keeps the large date number and inline `·` separators.
 - Copy lives under `artistModal` in `i18n/locales/*.ts` (`title` / `kicker` / `allYears` / `monthSuffix` / `yearFilterLabel` / `closeLabel` / `empty`); there is **no `subtitle` key** — do not restore the old explanatory line.
 - Regressions: `test/unit/artistModal.test.ts` (pure functions), `test/e2e/ue-interaction.spec.ts` and `test/e2e/mobile-responsive.spec.ts` (desktop + mobile; row counts are read dynamically from `/api/data`, never hardcoded).
@@ -373,7 +375,7 @@ npm run preview    # Preview production build
 node .output/server/index.mjs  # Start the production build directly (use PORT, e.g. $env:PORT='3100')
 npm run generate   # Generate static site (SSG)
 npm run db:seed    # Initialize local empty database (DROP + CREATE, ⚠️ destructive)
-npm run test       # Run unit tests (vitest run, 31 files / 452 cases)
+npm run test       # Run unit tests (vitest run, 31 files / 453 cases)
 npm run test:watch # Run tests in watch mode
 npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 74 cases; seeds the fixture DB and boots an isolated dev server)
 npx playwright test --list     # List cases only, to verify suite / case counts

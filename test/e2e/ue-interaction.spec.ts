@@ -179,21 +179,137 @@ test.describe('UE · 模态与筛选交互', () => {
     await expect(page.locator('#songlistModal')).not.toHaveClass(/show/)
   })
 
-  test('城市弹窗：由城市统计卡（#city-card）打开，列出全部城市，可关闭', async ({ page }) => {
+  test('城市弹窗：城市卡先打开足迹地图，再由地图打开城市列表，可逐层关闭', async ({ page }) => {
     await gotoHome(page, '/')
 
+    // ① 城市统计卡 → 先弹出足迹地图弹窗（不再直接弹城市列表）
     await page.locator('#city-card').click()
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal .tm-ticket')).toBeVisible()
+    await expect(page.locator('#tourMapModal .tm-dot-hit').first()).toBeVisible()
+
+    // ② 地图内「城市列表」按钮 → 弹出原城市列表（叠在地图之上）
+    await page.locator('#tourMapCityListBtn').click()
     await expect(page.locator('#cityModal')).toHaveClass(/active/)
     await expect(page.locator('#city-modal-title')).not.toBeEmpty()
     await expect(page.locator('#cityList .city-item')).toHaveCount(4)
 
+    // 关闭列表 → 回到地图（地图仍打开）
     await page.locator('#closeCityModal').click()
     await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
 
-    await page.locator('#city-card').click()
+    // Esc：先关列表，再关地图
+    await page.locator('#tourMapCityListBtn').click()
     await expect(page.locator('#cityModal')).toHaveClass(/active/)
     await page.keyboard.press('Escape')
     await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#tourMapModal')).not.toHaveClass(/active/)
+
+    // ③ 点票根不再弹出城市列表；点地图城市点仅定位该城市并提示，也不弹出城市列表
+    await page.locator('#city-card').click()
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await page.locator('#tourMapModal .tm-ticket').click()
+    await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await page.locator('#tourMapModal .tm-dot-hit').first().click({ force: true })
+    await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal .tm-toast')).toBeVisible()
+
+    // 由「城市列表」按钮打开列表；点列表里的城市 → 回到地图并定位（toast 提示）
+    await page.locator('#tourMapCityListBtn').click()
+    await expect(page.locator('#cityModal')).toHaveClass(/active/)
+    await page.locator('#cityList .city-item').first().click()
+    await expect(page.locator('#cityModal')).not.toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await expect(page.locator('#tourMapModal .tm-toast')).toBeVisible()
+
+    // 右上角 × 关闭地图回首页
+    await page.locator('#closeTourMap').click()
+    await expect(page.locator('#tourMapModal')).not.toHaveClass(/active/)
+  })
+
+  test('页头全局搜索：位于语言切换按钮左侧，建议定位时间轴，回车进票根模态预填过滤', async ({ page }) => {
+    await gotoHome(page, '/')
+
+    const search = page.locator('#globalSearchInput')
+    const langTrigger = page.locator('.lang-trigger')
+    await expect(search).toBeVisible()
+    await expect(langTrigger).toBeVisible()
+    const searchBox = await search.boundingBox()
+    const langBox = await langTrigger.boundingBox()
+    expect(searchBox).toBeTruthy()
+    expect(langBox).toBeTruthy()
+    expect(
+      searchBox!.x + searchBox!.width,
+      '搜索框应位于语言切换按钮左侧'
+    ).toBeLessThanOrEqual(langBox!.x + 1)
+
+    // 输入艺人关键词 → 出现建议，点击后滚动定位到时间轴对应场次并高亮
+    await search.fill('五月天')
+    const firstItem = page.locator('#globalSearchPanel .gs-item').first()
+    await expect(firstItem).toBeVisible()
+    await expect(firstItem).toContainText('五月天')
+    await firstItem.click()
+    await expect(page.locator('#globalSearchPanel')).toBeHidden()
+    const hit = page.locator('.timeline-item.search-hit')
+    await expect(hit).toHaveCount(1)
+    await expect(hit).toContainText('五月天')
+
+    // 无结果提示
+    await search.fill('不存在的演出')
+    await expect(page.locator('#globalSearchPanel .gs-empty')).toBeVisible()
+    await expect(page.locator('#globalSearchPanel .gs-item')).toHaveCount(0)
+
+    // 回车 → 打开票根模态并预填关键词，仅显示匹配场次
+    await search.fill('周杰伦')
+    await search.press('Enter')
+    await expect(page.locator('#ticketModal')).toHaveClass(/active/)
+    await expect(page.locator('#ticketSearchInput')).toHaveValue('周杰伦')
+    await expect.poll(() => page.locator('.ticket-card').count()).toBeGreaterThan(0)
+    const artists = await page.locator('.ticket-card .ticket-artist').allInnerTexts()
+    expect(artists.every((name) => name.includes('周杰伦'))).toBe(true)
+  })
+
+  test('页头全局搜索忽略大小写', async ({ page }) => {
+    await gotoHome(page, '/en')
+
+    const search = page.locator('#globalSearchInput')
+    const item = page.locator('#globalSearchPanel .gs-item').first()
+
+    // 大写查询命中首字母大写的艺人
+    await search.fill('MAYDAY')
+    await expect(item).toBeVisible()
+    await expect(item).toContainText('Mayday')
+
+    // 小写查询命中标题大小写混合的演出名
+    await search.fill('noah ark world tour')
+    await expect(item).toContainText('Noah Ark World Tour')
+
+    // 混合大小写
+    await search.fill('mAyDaY')
+    await expect(item).toContainText('Mayday')
+  })
+
+  test('页头全局搜索：支持按团队成员查询，并联动票根模态过滤', async ({ page }) => {
+    await gotoHome(page, '/')
+
+    const search = page.locator('#globalSearchInput')
+    await search.fill('阿信')
+    const item = page.locator('#globalSearchPanel .gs-item').first()
+    await expect(item).toBeVisible()
+    await expect(item).toContainText('五月天')
+    await expect(item).toContainText('乐队成员：阿信')
+
+    // 回车进票根模态：预填关键词，票根列表同样按团队成员过滤命中五月天
+    await search.press('Enter')
+    await expect(page.locator('#ticketModal')).toHaveClass(/active/)
+    await expect(page.locator('#ticketSearchInput')).toHaveValue('阿信')
+    await expect.poll(() => page.locator('.ticket-card').count()).toBe(1)
+    await expect(page.locator('.ticket-card .ticket-artist').first()).toContainText('五月天')
   })
 
   test('艺人档案弹窗：时间轴倒序、年份筛选、搜索与副标题已移除', async ({ page }) => {
@@ -203,7 +319,7 @@ test.describe('UE · 模态与筛选交互', () => {
     const baseline = await page.evaluate(async () => {
       const res = await fetch('/api/data?lang=zh-CN')
       const json = await res.json()
-      const concerts: Array<{ artist?: string; team?: string; date?: string; time?: string }> =
+      const concerts: Array<{ artist?: string; team?: string; date?: string; time?: string; videoUrl?: string | null }> =
         json?.data?.concerts ?? []
       const years = [...new Set(concerts.map((c) => String(c.date ?? '').slice(0, 4)).filter(Boolean))]
         .sort((a, b) => b.localeCompare(a))
@@ -215,7 +331,9 @@ test.describe('UE · 模态与筛选交互', () => {
         years,
         total: concerts.length,
         latestDay: String(sorted[0]?.date ?? '').split(/[.\-/]/)[2] ?? '',
-        latestArtist: String(sorted[0]?.artist ?? '').split(/[、,]/)[0] ?? ''
+        latestArtist: String(sorted[0]?.artist ?? '').split(/[、,]/)[0] ?? '',
+        videoCount: concerts.filter((c) => Boolean(c.videoUrl)).length,
+        firstVideoUrl: String(sorted.find((c) => c.videoUrl)?.videoUrl ?? '')
       }
     })
     expect(baseline.total).toBeGreaterThan(0)
@@ -235,6 +353,25 @@ test.describe('UE · 模态与筛选交互', () => {
     }
     if (baseline.latestArtist) {
       await expect(rows.first()).toContainText(baseline.latestArtist)
+    }
+
+    // 有 videoUrl 的场次才显示「打开视频」，点击在新标签页打开外链
+    const videoLinks = modal.locator('.artist-video-link')
+    await expect(videoLinks).toHaveCount(baseline.videoCount)
+    if (baseline.firstVideoUrl) {
+      const firstLink = videoLinks.first()
+      await expect(firstLink).toHaveAttribute('href', baseline.firstVideoUrl)
+      await expect(firstLink).toHaveAttribute('target', '_blank')
+      await expect(firstLink).toHaveAttribute('rel', 'noopener noreferrer')
+      await expect(firstLink).toHaveAttribute('aria-label', '打开视频')
+      expect((await firstLink.innerText()).trim(), '按钮只显示图标，不显示文字').toBe('')
+
+      const [popup] = await Promise.all([
+        page.waitForEvent('popup'),
+        firstLink.click()
+      ])
+      expect(popup.url()).toContain(baseline.firstVideoUrl)
+      await popup.close()
     }
 
     const targetYear = baseline.years[0]
@@ -315,8 +452,11 @@ test.describe('UE · 运行期错误监控', () => {
 
     await gotoHome(page, '/')
     await page.locator('#city-card').click()
+    await expect(page.locator('#tourMapModal')).toHaveClass(/active/)
+    await page.locator('#tourMapCityListBtn').click()
     await expect(page.locator('#cityModal')).toHaveClass(/active/)
     await page.locator('#closeCityModal').click()
+    await page.locator('#closeTourMap').click()
 
     // 只保留站点自身的错误：第三方统计脚本失败、autoplay 策略拒绝、被中断的音频请求均为噪声
     const noisy = siteErrors(errors.consoleErrors)

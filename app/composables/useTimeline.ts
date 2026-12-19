@@ -46,6 +46,13 @@ export function useTimeline() {
    */
   const visibleIds = useSharedState<Record<number, boolean>>('timeline:visibleIds', () => ({}))
 
+  /**
+   * 全局搜索定位高亮的场次 id（共享态）· concert id flashed after a global-search jump
+   * @description 由页头搜索写入、时间轴模板绑定 `search-hit` 类；放在共享态而非手动改 DOM 类，
+   *              避免 IntersectionObserver 触发 `visible` 类更新时把手工类名覆盖掉。
+   */
+  const searchHitId = useSharedState<number | null>('timeline:searchHitId', () => null)
+
   // 与原版一致：按 id 降序排序（最新的在前）· same as original: sort by id desc (newest first)
   const sortedConcerts = computed(() =>
     [...localizedConcerts.value].sort((a, b) => b.id - a.id)
@@ -131,6 +138,7 @@ export function useTimeline() {
   return {
     sortedConcerts,
     visibleIds,
+    searchHitId,
     initTimelineReveal
   }
 }

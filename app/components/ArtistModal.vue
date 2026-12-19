@@ -130,6 +130,18 @@ watch(artistModalOpen, (open) => {
                   <span v-if="concert.concertName && concert.time" class="artist-timeline-meta-divider">/</span>
                   <span v-if="concert.time" class="artist-timeline-meta-item">{{ concert.time }}</span>
                   <span v-if="!concert.concertName && !concert.time" class="artist-timeline-meta-item">{{ concert.date }}</span>
+                  <a
+                    v-if="concert.videoUrl"
+                    class="video-link-btn artist-video-link"
+                    :href="concert.videoUrl"
+                    :data-video-url="concert.videoUrl"
+                    :aria-label="currentData.buttons.openVideo"
+                    :title="currentData.buttons.openVideo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <i class="fas fa-video" aria-hidden="true"></i>
+                  </a>
                 </div>
               </div>
             </div>

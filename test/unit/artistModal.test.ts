@@ -63,8 +63,21 @@ describe('buildArtistConcertList · 艺人弹窗按演唱会分组', () => {
       { id: 1, artist: '五月天', team: '五月天、阿信、怪兽、', concertName: '回到那一天', date: '2024-01-01', time: '19:30' },
       { id: 2, artist: '周杰伦', team: '周杰伦', concertName: '嘉年华', date: '2025-06-01', time: '19:00' }
     ])).toEqual([
-      { id: 2, date: '2025-06-01', time: '19:00', concertName: '嘉年华', names: ['周杰伦'] },
-      { id: 1, date: '2024-01-01', time: '19:30', concertName: '回到那一天', names: ['五月天', '阿信', '怪兽'] }
+      { id: 2, date: '2025-06-01', time: '19:00', concertName: '嘉年华', names: ['周杰伦'], videoUrl: null },
+      { id: 1, date: '2024-01-01', time: '19:30', concertName: '回到那一天', names: ['五月天', '阿信', '怪兽'], videoUrl: null }
+    ])
+  })
+
+  it('有视频外链时透传 videoUrl，空串按无链接处理', () => {
+    const result = buildArtistConcertList([
+      { id: 1, artist: '周杰伦', date: '2025-06-01', videoUrl: 'https://space.bilibili.com/123' },
+      { id: 2, artist: '五月天', date: '2024-01-01', videoUrl: '' },
+      { id: 3, artist: '任贤齐', date: '2023-01-01' }
+    ])
+    expect(result.map((c) => [c.id, c.videoUrl])).toEqual([
+      [1, 'https://space.bilibili.com/123'],
+      [2, null],
+      [3, null]
     ])
   })
 
