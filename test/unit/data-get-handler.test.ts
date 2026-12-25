@@ -42,7 +42,7 @@ vi.mock('../../server/lib/mappers', () => ({
   fetchSiteSeo: vi.fn(),
   fetchFriendLinks: vi.fn(),
   parseI18n: (v: string) => JSON.parse(v),
-  LOCALES: ['zh-CN', 'en', 'zh-Hant']
+  LOCALES: ['zh-CN', 'en', 'zh-Hant', 'ja', 'ko']
 }))
 
 /** 内层缓存条目自带的 cache-control（与 nitropack cache.mjs 生成的一致）· header emitted by Nitro */

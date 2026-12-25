@@ -19,10 +19,10 @@ AIGC:
 
 | 路径 | 说明 |
 |------|------|
-| `unit/` | 单元 / 功能 / 安全测试源码（`*.test.ts`，由 vitest 运行），共 **31 文件 / 452 用例**（含 `useSonglist` / `useGuestbook` / `artistModal` 套件与团队列表统计回归，见第五节） |
+| `unit/` | 单元 / 功能 / 安全测试源码（`*.test.ts`，由 vitest 运行），共 **33 文件 / 488 用例**（含 `useSonglist` / `useGuestbook` / `artistModal` 套件与团队列表统计回归，见第五节） |
 | `unit/*.mjs` | 手工辅助脚本：`verify-seo.mjs` / `dump-head.mjs` / `html-head.mjs`（SSR head 与 SEO 探测）、`seed-test.mjs`（本地测试数据准备） |
-| `e2e/` | 端到端测试源码（`*.spec.ts`，由 Playwright 运行），共 **10 套件 / 74 用例** |
-| `e2e/book-loader.spec.ts` | **新增** 书册加载页回归：三语文案、目录行数与年份、主题首句引文、无按钮、进度条、淡出、窄视口单页书册、桌面目录标题放宽后完整显示 |
+| `e2e/` | 端到端测试源码（`*.spec.ts`，由 Playwright 运行），共 **10 套件 / 80 用例** |
+| `e2e/book-loader.spec.ts` | **新增** 书册加载页回归：五语文案（zh-CN / en / zh-Hant / ja / ko）、目录行数与年份、主题首句引文、无按钮、进度条、淡出、窄视口单页书册、桌面目录标题放宽后完整显示 |
 | `e2e/slow-network.spec.ts` | **新增** 20 KB/s 慢网首屏、CSS 关键路径、noscript 兜底与 HTML 压缩语义回归（含 404 错误页不压缩） |
 | `e2e/helpers.ts` | E2E 公共辅助（首页导航、hydration 等待、错误采集、溢出检测） |
 | `e2e/fixtures/e2e-env.ts` | E2E 环境常量（测试库路径 / 端口 / baseURL 单点定义） |
@@ -47,7 +47,7 @@ AIGC:
 ## 三、运行方式
 
 ```bash
-# 单元测试（31 文件 / 452 用例）
+# 单元测试（33 文件 / 488 用例）
 npm test
 npm run test:watch            # 监听模式
 
@@ -87,9 +87,9 @@ E2E_PORT=3000 npx playwright test                # Bash
 
 ## 五、覆盖范围
 
-**单元 / 功能 / 安全（`unit/`，31 文件 453 用例）**：`safeHtml`（含 XSS 绕过专项）、`localize`（含 **新增 `firstSentence` 主题首句 6 例**）、`mappers`、`parse`、`rateLimit`、`clientIp`、`db-config`、`concertLikes`、`guestbook`、`hotConcerts`、`friend-links` / 外链清洗（含 `sanitizeHref` 协议白名单，覆盖友链 + 歌单 + 视频外链）、**`seo-utils`（含 `serializeJsonLd` JSON-LD 反逃逸 5 例）**、`seo-settings`、`i18n`、`config`、`formatWishDate`、`data-get-handler`、`artistStats`（歌手 + team 并集去重）、`composables`、`useAppError.context`、`useCountUp`、`useTimeline`、`useData`、`useAppI18n`、`useSonglist`（搜索 150ms 防抖）、**`useBookLoader`（16 例：加速翻页时间表 / 最短展示 >10s / 就绪即淡出 / 超时与失败兜底 / 清理 / 海报预取去重补齐）**、**`htmlCompression`（23 例：Accept-Encoding q 值、304/错误页、大小写响应头、统一 Vary、归一化强 ETag 与 If-None-Match、原始哈希缓存键与 ETag 分离、有界 LRU 缓存、部署开关，以及 `resolveStatusCode` / `isNuxtErrorRender` 错误页不压缩回归）**。
+**单元 / 功能 / 安全（`unit/`，33 文件 488 用例）**：`safeHtml`（含 XSS 绕过专项）、`localize`（含 **新增 `firstSentence` 主题首句 6 例**）、`mappers`、`parse`、`rateLimit`、`clientIp`、`db-config`、`concertLikes`、`guestbook`、`hotConcerts`、`friend-links` / 外链清洗（含 `sanitizeHref` 协议白名单，覆盖友链 + 歌单 + 视频外链）、**`seo-utils`（含 `serializeJsonLd` JSON-LD 反逃逸 5 例）**、`seo-settings`、`i18n`、`config`、`formatWishDate`、`data-get-handler`、`artistStats`（歌手 + team 并集去重）、`composables`、`useAppError.context`、`useCountUp`、`useTimeline`、`useData`、`useAppI18n`、`useSonglist`（搜索 150ms 防抖）、**`useBookLoader`（16 例：加速翻页时间表 / 最短展示 >10s / 就绪即淡出 / 超时与失败兜底 / 清理 / 海报预取去重补齐）**、**`htmlCompression`（23 例：Accept-Encoding q 值、304/错误页、大小写响应头、统一 Vary、归一化强 ETag 与 If-None-Match、原始哈希缓存键与 ETag 分离、有界 LRU 缓存、部署开关，以及 `resolveStatusCode` / `isNuxtErrorRender` 错误页不压缩回归）**。
 
-**端到端（`e2e/`，10 套件 74 用例）**：
+**端到端（`e2e/`，10 套件 80 用例）**：
 
 | 套件 | 用例数 | 主要覆盖 |
 |------|--------|----------|
@@ -101,7 +101,7 @@ E2E_PORT=3000 npx playwright test                # Bash
 | `mobile-responsive.spec.ts` | 9 | 移动视口与触摸、横向溢出、触摸交互、艺人档案弹窗窄屏年份导航（Pixel 5 七条 + iPhone 12 两条） |
 | `ticket-modal.spec.ts` | 6 | 票根虚拟滚动渲染、搜索过滤与空结果、Esc 关闭、海报缩略图非 lazy、行间距无重叠、切换语言后内容仍完整且**不重播书册遮罩** |
 | `p0-verify.spec.ts` | 1 | 3D 专辑封面使用 `_thumb` 缩略图且无破图 |
-| **`book-loader.spec.ts`** | **7** | **新增** 三语文案 / 目录与年份 / 主题首句 / 无按钮 / 淡出（最短展示 >10s）/ 窄视口单页书册 / 桌面目录标题放宽后完整显示 |
+| **`book-loader.spec.ts`** | **9** | **新增** 五语文案 / 目录与年份 / 主题首句 / 无按钮 / 淡出（最短展示 >10s）/ 窄视口单页书册 / 桌面目录标题放宽后完整显示 |
 | **`slow-network.spec.ts`** | **3** | **新增** 20 KB/s 首屏关键路径、水合前不被 CSS 兜底提前隐藏、head 无阻塞外部 CSS、noscript `<style>` 兜底、HTML 压缩语义（200 br 可解压 / 404 不压缩 / `q=0` / 强 ETag + If-None-Match→304 / `Cache-Control: private, no-cache`） |
 
 ## 六、测试报告
@@ -113,6 +113,8 @@ E2E_PORT=3000 npx playwright test                # Bash
 
 > 产物目录累积到数百个文件后，Playwright 启动时的清空动作可能触发 IDE 的批量删除保护；
 > 出现 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 时，先删除 `report/e2e-artifacts` 与 `report/e2e-html` 再跑。
+
+**2026-12-26 增量执行结果（ja/ko 五语言收尾核对）**：对全部含 i18n 的改动文件重新核对——库 / `doc/i18n-ja-ko/translations.json` / `update-ja-ko.sql`（1050 条 UPDATE / 1333 字段逐字段核验）/ `README_ja.md` / `README_ko.md` 四方 0 差异；5 语言文案文件各 116 叶子键，键结构 / 占位符 / 数组长度完全对齐；`schema.sql` 友链 / SEO / 城市种子与库现值一致；`tourMap.ts` 全部 ja/ko 城市名可命中坐标表。修复 `ui-structure.spec.ts` 语言下拉硬编码 `toHaveCount(3)` → 从 `helpers.LOCALES` 派生（5 项）；`book-loader.spec.ts` 由三语扩展为五语（新增 `/ja`、`/ko` 2 例，并增加目录 kicker/title 本地化断言，证明加载页未回退默认语言），E2E 口径更新为 **10 套件 / 80 用例**；`SiteLoader.vue` 头注释与 `README_DEV`（中/英）、`ui-tests.md` UI-060 同步。`npm test` → **33 文件 / 488 用例全通过**；定向 E2E（`PLAYWRIGHT_USE_EDGE=1`）：`i18n-seo` **9/9**、`book-loader` **9/9**、`ui-structure --grep 语言下拉` **3/3**。注意：单测 / E2E 均须从大写盘符工作目录执行（`cd F:/static/ilive_neo`），小写 `f:\` 会触发 Vitest 模块双实例收集错误（见 2026-11-29 记录）。
 
 **2026-12-08 增量执行结果**：艺人弹窗重设计为「艺人档案 / 时间轴」版面（左侧年份导航 + 右侧轻量行 + 大号日期数字 + 行内艺人分隔点），窄屏年份导航改为横向滚动胶囊；按用户要求移除副标题「按演唱会时间倒序 · 场内歌手与团队已去重」（三语文案与样式同步清理）。新增 2 条 E2E 回归（桌面 1 条 + Pixel 5 移动端 1 条），均从 `/api/data` 动态取基准、不硬编码场次数；定向 `npx playwright test test/e2e/ue-interaction.spec.ts test/e2e/mobile-responsive.spec.ts --grep "艺人档案" --reporter=line`（`PLAYWRIGHT_USE_EDGE=1`）→ **2/2 通过**；E2E 口径更新为 **10 套件 / 74 用例**；`npm test` → **31 文件 / 452 用例全通过**；`git diff --check` 无空白错误。
 

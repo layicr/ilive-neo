@@ -3,7 +3,7 @@
  *
  * 覆盖点
  *  - SEO meta 实渲染：<title> / meta description / canonical / hreflang / og:locale / html lang
- *  - 语言前缀路由：/（zh-CN 无前缀）、/en、/zh-Hant 三语 SSR 直出校验（prefix_except_default）
+ *  - 语言前缀路由：/（zh-CN 无前缀）、/en、/zh-Hant、/ja、/ko 五语 SSR 直出校验（prefix_except_default）
  *  - 语言切换交互：点击语言菜单后 URL 落到前缀路由、标题与页面文案随之切换
  *  - 站点地图/robots 可达性（SEO 基础件）
  */
@@ -23,13 +23,17 @@ test.describe('SEO meta 实渲染', () => {
     expect(head.canonical).toBe(`${SITE_ORIGIN}/`)
     expect(head.ogLocale?.replace('-', '_')).toBe('zh_CN')
 
-    // hreflang：3 语言 + x-default
+    // hreflang：5 语言 + x-default
     const langs = head.hreflangs.map((h) => h.hreflang)
-    expect(langs).toEqual(expect.arrayContaining(['zh-CN', 'en', 'zh-Hant', 'x-default']))
+    expect(langs).toEqual(expect.arrayContaining(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko', 'x-default']))
     const en = head.hreflangs.find((h) => h.hreflang === 'en')
     expect(en?.href).toBe(`${SITE_ORIGIN}/en`)
     const hant = head.hreflangs.find((h) => h.hreflang === 'zh-Hant')
     expect(hant?.href).toBe(`${SITE_ORIGIN}/zh-Hant`)
+    const ja = head.hreflangs.find((h) => h.hreflang === 'ja')
+    expect(ja?.href).toBe(`${SITE_ORIGIN}/ja`)
+    const ko = head.hreflangs.find((h) => h.hreflang === 'ko')
+    expect(ko?.href).toBe(`${SITE_ORIGIN}/ko`)
   })
 
   test('/en 前缀路由：html lang、title、canonical 全部切换为英文', async ({ page }) => {
@@ -48,6 +52,22 @@ test.describe('SEO meta 实渲染', () => {
     expect(head.htmlLang).toBe('zh-Hant')
     expect(head.title).toBe(LOCALES['zh-Hant'].title)
     expect(head.canonical).toBe(`${SITE_ORIGIN}/zh-Hant`)
+  })
+
+  test('/ja 与 /ko 前缀路由：日语、韩语标题与 canonical 正确', async ({ page }) => {
+    await gotoHome(page, '/ja')
+    const ja = await readHead(page)
+    expect(ja.htmlLang).toBe('ja')
+    expect(ja.title).toBe(LOCALES.ja.title)
+    expect(ja.canonical).toBe(`${SITE_ORIGIN}/ja`)
+    expect(ja.ogLocale).toBe('ja')
+
+    await gotoHome(page, '/ko')
+    const ko = await readHead(page)
+    expect(ko.htmlLang).toBe('ko')
+    expect(ko.title).toBe(LOCALES.ko.title)
+    expect(ko.canonical).toBe(`${SITE_ORIGIN}/ko`)
+    expect(ko.ogLocale).toBe('ko')
   })
 
   test('robots.txt 与 sitemap.xml 可访问且指向站点域名', async ({ request }) => {

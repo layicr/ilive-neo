@@ -50,6 +50,17 @@ describe('tourMap — 城市名归一化与坐标解析', () => {
     expect(getCityCoords('北京')).toEqual([116.407, 39.904])
   })
 
+  it('getCityCoords：日语 / 韩语城市名也能命中', () => {
+    expect(getCityCoords('南寧')).toEqual([108.366, 22.817])
+    expect(getCityCoords(' 난닝 ')).toEqual([108.366, 22.817])
+    expect(getCityCoords('深セン')).toEqual([114.058, 22.543])
+    expect(getCityCoords('선전')).toEqual([114.058, 22.543])
+    expect(getCityCoords('ウルムチ')).toEqual([87.617, 43.793])
+    expect(getCityCoords('우루무치')).toEqual([87.617, 43.793])
+    expect(getCityCoords('ハルビン')).toEqual([126.535, 45.803])
+    expect(getCityCoords('하얼빈')).toEqual([126.535, 45.803])
+  })
+
   it('getCityCoords：未知 / 空城市返回 undefined', () => {
     expect(getCityCoords('不存在的城市')).toBeUndefined()
     expect(getCityCoords('')).toBeUndefined()

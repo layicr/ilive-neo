@@ -8,7 +8,7 @@
 |------|------|----------|
 | UI-001 首屏无闪屏 | 刷新首页，观察统计卡片区 | SSR 预取生效，统计卡片直接显示真实数字，不出现「Loading...」停留 |
 | UI-002 统计卡片数值 | 查看页头统计区 | 与 `/api/data` 的 `stats` 一致：`totalConcerts` / `totalArtists`（歌手 + 团队成员并集去重）/ `totalCities`；数值以当前库为准，不硬编码 |
-| UI-003 页面标题 | 查看浏览器标签页 | 标题与描述随语言显示对应文案（zh / en / zh-Hant 三套；zh 默认） |
+| UI-003 页面标题 | 查看浏览器标签页 | 标题与描述随语言显示对应文案（zh-CN / en / zh-Hant / ja / ko 五套；zh 默认） |
 
 ## 2. 时间轴
 
@@ -119,13 +119,13 @@
 
 | 用例 | 步骤 | 预期结果 |
 |------|------|----------|
-| UI-036 hreflang 完整性 | 查看 `/`、`/en`、`/zh-Hant` 的 `<head>` | 每个页面均输出 3 语言 hreflang（`zh-CN` / `en` / `zh-Hant`）+ `x-default`，且默认语言 `zh-CN` 的 href 为 `https://ilive.lyc.la/`（无 `/zh` 前缀） |
+| UI-036 hreflang 完整性 | 查看 `/`、`/en`、`/zh-Hant`、`/ja`、`/ko` 的 `<head>` | 每个页面均输出 5 语言 hreflang（`zh-CN` / `en` / `zh-Hant` / `ja` / `ko`）+ `x-default`，且默认语言 `zh-CN` 的 href 为 `https://ilive.lyc.la/`（无 `/zh` 前缀） |
 | UI-037 html lang / og:locale | 查看各语言页面 head | `<html lang>` 依次为 `zh-CN` / `en` / `zh-Hant`；`og:locale` 为 `zh_CN` / `en` / `zh_Hant`，`og:locale:alternate` 列出其余 2 种语言 |
 | UI-038 无重复 meta | 查看 head 源码 | title / description / keywords / og:title / og:description / twitter:title / twitter:description 各仅一份（由页面级 `useSeoMeta` 输出），`nuxt.config.ts` 不再硬编码中文文案 |
 | UI-039 PWA manifest | `GET /manifest.webmanifest` | `name` = `Layicr Concert Journey`、`short_name` = `Layicr`（与语言无关的品牌名） |
 | UI-040 描述随语言 | 对比 `/` 与 `/en` 的 `description` | 中文页为中文文案、英文页为英文文案；描述中的艺人串使用该语言的分隔符（中/繁用「、」，英用「, 」） |
 | UI-041 canonical 语言前缀 | 查看 `/`、`/en`、`/zh-Hant` 的 `<link rel="canonical">` | 默认语言为 `https://ilive.lyc.la/`，其余为 `https://ilive.lyc.la/<code>`；各语言 canonical 互不相同（`nuxt.config.ts` 不再硬编码单条 canonical） |
-| UI-042 SEO 文案来自 DB | 修改 `site_seo_i18n` 中 `site_title` 某语言的值后刷新对应语言页 | 页面 `<title>` / `description` / `keywords` 显示 DB 中的值（即 `/api/data` 的 `seo.i18n`），3 语言各自独立 |
+| UI-042 SEO 文案来自 DB | 修改 `site_seo_i18n` 中 `site_title` 某语言的值后刷新对应语言页 | 页面 `<title>` / `description` / `keywords` 显示 DB 中的值（即 `/api/data` 的 `seo.i18n`），5 语言各自独立 |
 | UI-043 DB 缺失回退 | 清空 `site_settings` / `site_seo_i18n`（或断开 DB）后访问各语言页 | 页面仍输出非空 title / description / keywords（回退到代码默认值与 i18n message），SSR 不报错、`/api/data` 有值则可正常返回 |
 | UI-044 无重复 meta（DB 接入后） | 查看 head 源码 | canonical / hreflang / og:image / description / keywords / twitter:site / author / robots 各仅一份，不因 DB 与代码回退并存而重复输出 |
 
@@ -164,7 +164,7 @@
 
 | 用例 | 步骤 | 预期结果 |
 |------|------|----------|
-| UI-060 三语加载页 | 分别直达 `/`、`/en`、`/zh-Hant` | 品牌小字随语言显示「演唱会足迹 / Live Archive / 演唱會足跡」；封面与目录同样本地化 |
+| UI-060 五语加载页 | 分别直达 `/`、`/en`、`/zh-Hant`、`/ja`、`/ko` | 品牌小字随语言显示「演唱会足迹 / Live Archive / 演唱會足跡 / Live Archive / Live Archive」；封面与目录同样本地化（ja 目录「目次 / コンサート記録」、ko「목차 / 콘서트 기록」） |
 | UI-061 目录与年份 | 观察左页目录 | 列出全部演唱会，每行日期含 4 位年份（如 `2026.10.31`）；底部无 `tocFoot` 文字 |
 | UI-062 纯自动 | 观察加载页控件 | 无任何按钮 / 跳过提示；保留顶部品牌小字与底部进度条 |
 | UI-063 主题首句 | 观察右页引文 | 引文为该场演唱会当前语言主题的第一句话（无标点短主题取整段），且不跨段 |

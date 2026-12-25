@@ -98,10 +98,10 @@ describe('toOgLocale / toLocaleUrl / hreflangKey', () => {
 })
 
 describe('buildHreflangLinks — hreflang link 列表', () => {
-  it('默认输出 3 语言 + x-default，且 key 唯一（供 unhead 去重）', () => {
+  it('默认输出 5 语言 + x-default，且 key 唯一（供 unhead 去重）', () => {
     const links = buildHreflangLinks(undefined, 'https://site.test')
-    expect(links).toHaveLength(4)
-    expect(links.map((l) => l.hreflang)).toEqual(['zh-CN', 'en', 'zh-Hant', 'x-default'])
+    expect(links).toHaveLength(6)
+    expect(links.map((l) => l.hreflang)).toEqual(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko', 'x-default'])
     const keys = links.map((l) => l.key)
     expect(new Set(keys).size).toBe(keys.length)
     expect(links.every((l) => l.rel === 'alternate')).toBe(true)
@@ -120,9 +120,9 @@ describe('buildHreflangLinks — hreflang link 列表', () => {
   })
 
   it('未知 locale code 直接作为 hreflang 输出（不抛错）', () => {
-    const links = buildHreflangLinks(['ja'], 'https://site.test')
-    expect(links[0].hreflang).toBe('ja')
-    expect(links[0].href).toBe('https://site.test/ja')
+    const links = buildHreflangLinks(['fr'], 'https://site.test')
+    expect(links[0].hreflang).toBe('fr')
+    expect(links[0].href).toBe('https://site.test/fr')
   })
 })
 
@@ -131,6 +131,8 @@ describe('buildSiteDescription — 站点描述模板', () => {
     expect(buildSiteDescription('zh-CN', '林俊杰')).toContain('林俊杰')
     expect(buildSiteDescription('en', 'JJ Lin')).toContain('JJ Lin')
     expect(buildSiteDescription('zh-Hant', '林俊傑')).toContain('林俊傑')
+    expect(buildSiteDescription('ja', 'ジェイ・チョウ')).toContain('ジェイ・チョウ')
+    expect(buildSiteDescription('ko', '제이 저우')).toContain('제이 저우')
   })
 
   it('艺人串为空时使用无艺人模板（不含占位符残留）', () => {
@@ -142,7 +144,7 @@ describe('buildSiteDescription — 站点描述模板', () => {
   })
 
   it('未知语言回退默认语言模板', () => {
-    expect(buildSiteDescription('ja' as never, '')).toBe(DESCRIPTION_TEMPLATES['zh-CN'].withoutArtists)
+    expect(buildSiteDescription('fr' as never, '')).toBe(DESCRIPTION_TEMPLATES['zh-CN'].withoutArtists)
   })
 })
 

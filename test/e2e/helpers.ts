@@ -15,7 +15,9 @@ import { expect, type Page } from '@playwright/test'
 export const LOCALES = {
   'zh-CN': { path: '/', lang: 'zh-CN', title: 'Layicr演唱会足迹' },
   en: { path: '/en', lang: 'en', title: 'Layicr Concert Journey' },
-  'zh-Hant': { path: '/zh-Hant', lang: 'zh-Hant', title: 'Layicr演唱會足跡' }
+  'zh-Hant': { path: '/zh-Hant', lang: 'zh-Hant', title: 'Layicr演唱會足跡' },
+  ja: { path: '/ja', lang: 'ja', title: 'Layicr コンサートの足跡' },
+  ko: { path: '/ko', lang: 'ko', title: 'Layicr 콘서트 발자취' }
 } as const
 
 /** 站点正式域名（来自 DB site_settings.site_url） · canonical / hreflang 的基准 */

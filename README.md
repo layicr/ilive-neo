@@ -1,4 +1,4 @@
-**[中文]** | **[ENGLISH](README_EN.md)**
+**[中文](README.md)** | **[ENGLISH](README_en.md)** | **[繁體中文](README_zh-Hant.md)** | **[日本語](README_ja.md)** | **[한국어](README_ko.md)**
 
 
 

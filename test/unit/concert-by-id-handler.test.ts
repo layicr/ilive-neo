@@ -33,7 +33,7 @@ vi.mock('../../server/lib/mappers', () => ({
   getClientIp: (...args: unknown[]) => getClientIpMock(...args),
   isConcertLiked: (...args: unknown[]) => isConcertLikedMock(...args),
   fetchConcert: (...args: unknown[]) => fetchConcertMock(...args),
-  LOCALES: ['zh-CN', 'en', 'zh-Hant']
+  LOCALES: ['zh-CN', 'en', 'zh-Hant', 'ja', 'ko']
 }))
 // localizeConcert 由 concert-by-id 直接从 app/utils 导入 · imported directly from app/utils by the handler
 vi.mock('../../app/utils', () => ({

@@ -75,7 +75,7 @@ export interface HreflangLink {
 }
 
 /**
- * 构建 hreflang link 列表（默认 3 语言 + x-default）· Build hreflang links
+ * 构建 hreflang link 列表（默认全部语言 + x-default）· Build hreflang links
  * @param codes   参与输出的 locale code 列表 · locale codes to output
  * @param siteUrl 站点地址（便于测试注入）· site URL (injectable for tests)
  */
@@ -116,6 +116,14 @@ export const DESCRIPTION_TEMPLATES: Record<Locale, { withArtists: string; withou
   'zh-Hant': {
     withArtists: 'Layicr 的個人演唱會足跡記錄網站，記錄觀看{artists}等歌手演唱會的美好回憶。',
     withoutArtists: 'Layicr 的個人演唱會足跡記錄網站。'
+  },
+  ja: {
+    withArtists: 'Layicr の個人コンサートの足跡を記録するサイト。{artists}をはじめとするアーティストのライブを観た素敵な思い出を綴っています。',
+    withoutArtists: 'Layicr の個人コンサートの足跡を記録するサイト。'
+  },
+  ko: {
+    withArtists: 'Layicr의 개인 콘서트 발자취 기록 사이트. {artists} 등 아티스트의 콘서트를 관람한 소중한 추억을 담고 있습니다.',
+    withoutArtists: 'Layicr의 개인 콘서트 발자취 기록 사이트.'
   }
 }
 

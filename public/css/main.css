@@ -81,6 +81,7 @@ body {
     min-width: 44px;
     text-align: center;
     line-height: 1;
+    white-space: nowrap;
 }
 
 .lang-trigger-arrow {

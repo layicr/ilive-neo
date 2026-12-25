@@ -5,7 +5,7 @@
 > `app/utils/seo.ts`（hreflang / og:locale / 多语言描述）、`server/lib/mappers.ts`（DB 行 → 多语言结构）、
 > `nuxt.config.ts`（i18n / head / PWA 配置）。每类给出去除前端项目后仍可 `node`（vitest）运行的验证脚本。
 
-> ⚠️ 本文件为历史用例存档。**最新口径（31 文件 / 452 用例）以 [`README.md`](./README.md) 为准**；
+> ⚠️ 本文件为历史用例存档。**最新口径（33 文件 / 488 用例）以 [`README.md`](./README.md) 为准**；
 > 下列 UT-N 章节记录 2026-11-07 新增的四组纯函数测试（含 SSR HTML 压缩错误页与 JSON-LD 反逃逸回归）。
 
 ## UT-N 新增纯函数测试（2026-11-07）
@@ -172,10 +172,10 @@
 
 | 分组 | 断言 |
 |------|------|
-| i18n 配置 | 3 个 locale（zh-CN / en / zh-Hant）、每个 locale 的 BCP-47 `lang` 与 `LOCALE_LANG` 一致、`defaultLocale='zh-CN'`、`strategy='prefix_except_default'`、`fallbackLocale='zh-CN'` |
+| i18n 配置 | 5 个 locale（zh-CN / en / zh-Hant / ja / ko）、每个 locale 的 BCP-47 `lang` 与 `LOCALE_LANG` 一致、`defaultLocale='zh-CN'`、`strategy='prefix_except_default'`、`fallbackLocale='zh-CN'` |
 | head 清理（P1-4） | `app.head` 不再含 title / keywords / description / og:title / og:description / og:site_name / twitter:title / twitter:description；保留 og:type / og:image / og:url / robots / twitter:card；静态 meta 不含中文 |
 | PWA（P2-8） | manifest `name='Layicr Concert Journey'`、`short_name='Layicr'`（无中文）；`workbox.navigateFallback=null`、`experimental.entryImportMap=false`、head 中 `/img/logo.jpg` 与 `/css/main.css` 未被回退 |
-| hreflang（P1-5） | `buildHreflangLinks()` 输出 3 语言 + `x-default` 共 4 条，URL 与 `SITE_URL` 对应且默认语言无前缀，去重 key 唯一且稳定，支持按 locale 列表裁剪 |
+| hreflang（P1-5） | `buildHreflangLinks()` 输出 5 语言 + `x-default` 共 6 条，URL 与 `SITE_URL` 对应且默认语言无前缀，去重 key 唯一且稳定，支持按 locale 列表裁剪 |
 | og:locale | `toOgLocale()` 输出 `zh_CN` / `en` / `zh_Hant`，每个语言互不相同 |
 | 站点描述（P1-6） | 3 种语言描述互不相同、无 `{artists}` 残留、有艺人时插入当前语言艺人串、繁简文案各异、模板与分隔符覆盖全部语言 |
 | 源码回归（P1-3 / P1-5） | `app.vue` 含 `htmlAttrs` / `og:locale` / `og:locale:alternate` / `buildHreflangLinks`；`index.vue` 复用 `buildHreflangLinks` 且不再硬编码单条 `hreflang: 'zh-CN'` |
@@ -192,13 +192,13 @@
 | DB 优先 | 库中有值时按字段取回；运营改写后的值优先于代码默认值（不覆盖、不回退） |
 | 回退链（坑 1） | 两表为空 / 单行缺失 / 字段为 null·空串·空白串 / 查询整体失败（表不存在、DB 不可用）/ 未知 key / 非法 JSON —— 均逐字段回退默认值且不抛错 |
 | 回退默认值一致性 | `SEO_FALLBACK` 与迁移前硬编码值逐字段一致（og:image / twitter:site / twitter:creator / author / robots） |
-| 多语言取值 | DB 含 3 语言时各 locale 取到各自文案且互不相同；缺某语言时按 `pickLocale` 回退链兜底（不返回空） |
-| 空 DB 场景 | 空库时页面回退链仍产出非空 title / description；3 语言描述模板回退均非空 |
+| 多语言取值 | DB 含 5 语言时各 locale 取到各自文案且互不相同；缺某语言时按 `pickLocale` 回退链兜底（不返回空） |
+| 空 DB 场景 | 空库时页面回退链仍产出非空 title / description；5 语言描述模板回退均非空 |
 | 部署维度 | `resolveSiteUrl` 未配置回退代码兜底、已配置去尾部斜杠（`SITE_URL` 不入库） |
 | canonical 语言前缀 | `toLocaleUrl`：默认语言无前缀（`https://ilive.lyc.la/`），其余带前缀（`https://ilive.lyc.la/en` …） |
 | og:image 绝对化 | `toAbsoluteImageUrl` 对站点相对路径与绝对 URL 均可用 |
 
-> 端到端对应：根目录 `verify-seo.mjs` / `dump-head.mjs` 抓取 SSR head，核对三语言 title / description / keywords
+> 端到端对应：根目录 `verify-seo.mjs` / `dump-head.mjs` 抓取 SSR head，核对五语言 title / description / keywords
 > 与 canonical / hreflang 的实际输出。
 
 > 真实 SSR 输出（`<html lang>` / hreflang / og:locale）由项目根的 `verify-seo.mjs`、`dump-head.mjs`、
@@ -246,7 +246,7 @@ npm run test:watch # 监听模式
 
 > 已落地为 `test/unit/*.test.ts`，覆盖 `safeHtml` / `formatWishDate` / `CONFIG` / `mappers` /
 > `localize` / `i18n + SEO` / `SEO 回退链` / 友情链接与外链白名单 / `concertLikes` / `data-get-handler` / `artistStats` 等，
-> 当前 **31 文件 / 452 条**（以 `README.md` 为准；2026-10-05 快照为 25 文件 / 349 条）。下方「既有用例索引」（UT-01 ~ UT-18）为各文件落点清单，
+> 当前 **33 文件 / 488 条**（以 `README.md` 为准；2026-10-05 快照为 25 文件 / 349 条）。下方「既有用例索引」（UT-01 ~ UT-18）为各文件落点清单，
 > 旧版「10 文件 / 143 条」为 2026-09-13 历史快照，已废弃。
 > 配置见根目录 `vitest.config.ts`（node 环境，包含 `test/unit`，`~`/`@` 别名指向 `app/`）。
 > 依赖 Nuxt `useState/useAsyncData` 的 composables（UT-08 等）需 Nuxt 测试环境，暂未纳入；如需可后续引入 `@nuxt/test-utils`。
@@ -264,9 +264,9 @@ npm run test:watch # 监听模式
 - **UT-08 composables**：需 Nuxt 环境，待 `@nuxt/test-utils` 支持。
 - **UT-09 mappers**：已自动化 → `test/unit/mappers.test.ts`（24 例，覆盖 `*_i18n` 多语言列、`fetchAllConcerts` 装配与歌单 / 视频外链白名单）。
 - **UT-10 localize**：已自动化 → `test/unit/localize.test.ts`（35 例，`pickLocale` / `localizeConcert` / `localizeCity` / `localizeWish` / `computeCityConcertCounts` / `pickHotConcertIds` / `firstSentence`）。
-- **UT-11 i18n / SEO**：已自动化 → `test/unit/i18n.test.ts`（25 例，i18n 配置 + head 清理 + hreflang / og:locale + 3 语言描述 + 源码回归）。
+- **UT-11 i18n / SEO**：已自动化 → `test/unit/i18n.test.ts`（28 例，i18n 配置 + head 清理 + hreflang / og:locale + 5 语言描述 + 源码回归）。
 - **UT-12 SEO 参数数据库化 / 回退链**：已自动化 → `test/unit/seo-settings.test.ts`（19 例，`fetchSiteSeo` DB 优先 + 空库 / 单行缺失 / 字段空值 / 查询失败的回退链 + 多语言取值 + canonical 语言前缀）。端到端对应见 `test/ui-tests.md` 的 UI-041 ~ UI-044。
-- **UT-13 友情链接 / 外链白名单**：已自动化 → `test/unit/friend-links.test.ts`（21 例，DB 优先 + 空库/查询失败回退 + 多语言取值 + 字段级兜底 + `sanitizeHref` 协议白名单双层清洗）。
+- **UT-13 友情链接 / 外链白名单**：已自动化 → `test/unit/friend-links.test.ts`（22 例，DB 优先 + 空库/查询失败回退 + 多语言取值 + 字段级兜底 + `sanitizeHref` 协议白名单双层清洗）。
 - **UT-14 演唱会点赞**：已自动化 → `test/unit/concertLikes.test.ts`（31 例，IP 归一化 + 点赞/取消切换 + 计数聚合 + 表缺失容错）。端到端对应见 `test/ui-tests.md` 的 UI-045 ~ UI-048。
 - **UT-15 留言板**：已自动化 → `test/unit/guestbook.test.ts`（18 例，主留言与回复默认待审核 + UGC 原样落库 + 回复父留言校验 + 可选邮箱 + `IN (...)` 批量取回复 + UA 解析）。端到端对应见 `test/e2e/guestbook.spec.ts` 与 `test/ui-tests.md` 的 UI-049 ~ UI-056。
 - **UT-16 艺人去重统计（歌手 + 团队并集）**：已自动化 → `test/unit/artistStats.test.ts`（13 例，覆盖 `server/lib/concerts.ts` 的 `countUniqueArtists`：`artist_i18n` 与 `team_i18n` 成员均按「、」拆分、trim、去空后取并集跨场次去重；含团队并入、与歌手重复只计一次、team 缺失退化三组回归）。对应 `server/api/data.get.ts` 的 `stats.totalArtists` 计算。

@@ -55,7 +55,9 @@ export const DEFAULT_LOCALE: Locale = 'zh-CN'
 export const LOCALE_DEFINITIONS: readonly LocaleDefinition[] = [
   { code: 'zh-CN', name: '中文', short: '中文', file: 'zh-CN.ts', lang: 'zh-CN', dateLocale: 'zh-CN', delimiter: '、' },
   { code: 'en', name: 'English', short: 'EN', file: 'en.ts', lang: 'en', dateLocale: 'en-US', delimiter: ', ' },
-  { code: 'zh-Hant', name: '繁體', short: '繁體', file: 'zh-Hant.ts', lang: 'zh-Hant', dateLocale: 'zh-TW', delimiter: '、' }
+  { code: 'zh-Hant', name: '繁體', short: '繁體', file: 'zh-Hant.ts', lang: 'zh-Hant', dateLocale: 'zh-TW', delimiter: '、' },
+  { code: 'ja', name: '日本語', short: '日本語', file: 'ja.ts', lang: 'ja', dateLocale: 'ja-JP', delimiter: '、' },
+  { code: 'ko', name: '한국어', short: '한국어', file: 'ko.ts', lang: 'ko', dateLocale: 'ko-KR', delimiter: ', ' }
 ]
 
 /** locale code 列表 · locale codes, in order */

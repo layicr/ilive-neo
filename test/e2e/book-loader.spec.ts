@@ -2,7 +2,7 @@
  * E2E · 书册加载页 · Book-style loader
  *
  * 覆盖点
- *  - 三语文案（zh-CN / en / zh-Hant）、目录行数与日期带年份、tocFoot 已移除
+ *  - 五语文案（zh-CN / en / zh-Hant / ja / ko）、目录行数与日期带年份、tocFoot 已移除
  *  - 纯自动：无任何按钮，保留进度条
  *  - 每页引文取自该场演唱会主题的第一句话
  *  - 数据就绪即淡出，遮罩移除后首页面可见
@@ -14,23 +14,28 @@
 import { expect, test } from '@playwright/test'
 import { gotoHome } from './helpers'
 
-/** 各语言目录品牌尾巴（与 i18n/locales/*.ts 的 loadingBook.brandTail 对应） */
-const BRAND_TAIL: Record<string, string> = {
-  '/': '演唱会足迹',
-  '/en': 'Live Archive',
-  '/zh-Hant': '演唱會足跡'
+/** 各语言加载页文案基准（与 i18n/locales/*.ts 的 loadingBook 对应） */
+const LOADER_COPY: Record<string, { tail: string; tocKicker: string; tocTitle: string }> = {
+  '/': { tail: '演唱会足迹', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
+  '/en': { tail: 'Live Archive', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
+  '/zh-Hant': { tail: '演唱會足跡', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
+  '/ja': { tail: 'Live Archive', tocKicker: '目次', tocTitle: 'コンサート記録' },
+  '/ko': { tail: 'Live Archive', tocKicker: '목차', tocTitle: '콘서트 기록' }
 }
 
-test.describe('书册加载页 · 三语与结构', () => {
-  for (const [path, tail] of Object.entries(BRAND_TAIL)) {
+test.describe('书册加载页 · 五语与结构', () => {
+  for (const [path, copy] of Object.entries(LOADER_COPY)) {
     test(`${path} 文案、目录与进度条正确`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'commit' })
       await page.waitForSelector('#loader', { state: 'attached' })
 
       // text-transform: uppercase 会影响 innerText，故用大小写不敏感比较
       expect((await page.locator('.bk-brand-mini').innerText()).toLowerCase()).toContain(
-        tail.toLowerCase()
+        copy.tail.toLowerCase()
       )
+      // 目录标题为当前语言文案（证明加载页未回退到默认语言）；kicker 有 uppercase 变换，大小写不敏感比较
+      expect((await page.locator('.bk-toc-kicker').innerText()).trim().toLowerCase()).toBe(copy.tocKicker.toLowerCase())
+      expect((await page.locator('.bk-toc-title').innerText()).trim()).toBe(copy.tocTitle)
       expect(await page.locator('#loader button').count(), '加载页不应有可跳过/控制按钮').toBe(0)
       expect(await page.locator('.bk-lb-track').count(), '进度条应保留').toBe(1)
       expect(await page.locator('.bk-toc-foot').count(), 'tocFoot 已移除').toBe(0)

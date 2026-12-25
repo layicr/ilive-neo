@@ -39,6 +39,10 @@ interface CityCoord {
   trad?: string
   /** 英文 / 拼音名（缺省同 zh）· English / pinyin name */
   en?: string
+  /** 日语名 · Japanese name */
+  ja?: string
+  /** 韩语名 · Korean name */
+  ko?: string
   /** 其它可匹配别名 · extra aliases */
   aliases?: string[]
   /** [经度, 纬度] · [lon, lat] */
@@ -50,63 +54,63 @@ interface CityCoord {
  * Built-in city coordinate table with locale aliases so lookups work in every locale.
  */
 const CITY_TABLE: CityCoord[] = [
-  { zh: '北京', en: 'Beijing', lonLat: [116.407, 39.904] },
-  { zh: '上海', en: 'Shanghai', lonLat: [121.473, 31.23] },
-  { zh: '天津', en: 'Tianjin', lonLat: [117.201, 39.084] },
-  { zh: '重庆', trad: '重慶', en: 'Chongqing', lonLat: [106.551, 29.563] },
-  { zh: '广州', trad: '廣州', en: 'Guangzhou', lonLat: [113.264, 23.129] },
-  { zh: '深圳', en: 'Shenzhen', lonLat: [114.058, 22.543] },
-  { zh: '珠海', en: 'Zhuhai', lonLat: [113.576, 22.271] },
-  { zh: '佛山', en: 'Foshan', lonLat: [113.122, 23.029] },
-  { zh: '东莞', trad: '東莞', en: 'Dongguan', lonLat: [113.751, 23.02] },
-  { zh: '清远', trad: '清遠', en: 'Qingyuan', lonLat: [113.056, 23.682] },
-  { zh: '中山', en: 'Zhongshan', lonLat: [113.392, 22.517] },
-  { zh: '汕头', trad: '汕頭', en: 'Shantou', lonLat: [116.708, 23.371] },
-  { zh: '香港', en: 'Hong Kong', aliases: ['HongKong'], lonLat: [114.169, 22.319] },
-  { zh: '澳门', trad: '澳門', en: 'Macao', aliases: ['Macau'], lonLat: [113.549, 22.199] },
-  { zh: '南宁', trad: '南寧', en: 'Nanning', lonLat: [108.366, 22.817] },
-  { zh: '桂林', en: 'Guilin', lonLat: [110.29, 25.274] },
-  { zh: '海口', en: 'Haikou', lonLat: [110.199, 20.044] },
-  { zh: '三亚', trad: '三亞', en: 'Sanya', lonLat: [109.508, 18.247] },
-  { zh: '福州', en: 'Fuzhou', lonLat: [119.296, 26.074] },
-  { zh: '厦门', trad: '廈門', en: 'Xiamen', lonLat: [118.089, 24.479] },
-  { zh: '泉州', en: 'Quanzhou', lonLat: [118.676, 24.874] },
-  { zh: '南昌', en: 'Nanchang', lonLat: [115.858, 28.682] },
-  { zh: '赣州', trad: '贛州', en: 'Ganzhou', lonLat: [114.933, 25.831] },
-  { zh: '杭州', en: 'Hangzhou', lonLat: [120.155, 30.274] },
-  { zh: '宁波', trad: '寧波', en: 'Ningbo', lonLat: [121.55, 29.874] },
-  { zh: '温州', trad: '溫州', en: 'Wenzhou', lonLat: [120.699, 27.994] },
-  { zh: '南京', en: 'Nanjing', lonLat: [118.796, 32.06] },
-  { zh: '苏州', trad: '蘇州', en: 'Suzhou', lonLat: [120.585, 31.299] },
-  { zh: '无锡', trad: '無錫', en: 'Wuxi', lonLat: [120.311, 31.491] },
-  { zh: '常州', en: 'Changzhou', lonLat: [119.974, 31.811] },
-  { zh: '徐州', en: 'Xuzhou', lonLat: [117.184, 34.262] },
-  { zh: '合肥', en: 'Hefei', lonLat: [117.227, 31.821] },
-  { zh: '武汉', trad: '武漢', en: 'Wuhan', lonLat: [114.305, 30.593] },
-  { zh: '长沙', trad: '長沙', en: 'Changsha', lonLat: [112.938, 28.228] },
-  { zh: '郑州', trad: '鄭州', en: 'Zhengzhou', lonLat: [113.625, 34.746] },
-  { zh: '洛阳', trad: '洛陽', en: 'Luoyang', lonLat: [112.454, 34.619] },
-  { zh: '西安', en: "Xi'an", aliases: ['Xian'], lonLat: [108.94, 34.341] },
-  { zh: '成都', en: 'Chengdu', lonLat: [104.066, 30.572] },
-  { zh: '昆明', en: 'Kunming', lonLat: [102.833, 24.88] },
-  { zh: '贵阳', trad: '貴陽', en: 'Guiyang', lonLat: [106.63, 26.647] },
-  { zh: '兰州', trad: '蘭州', en: 'Lanzhou', lonLat: [103.834, 36.061] },
-  { zh: '西宁', trad: '西寧', en: 'Xining', lonLat: [101.778, 36.617] },
-  { zh: '银川', trad: '銀川', en: 'Yinchuan', lonLat: [106.23, 38.487] },
-  { zh: '乌鲁木齐', trad: '烏魯木齊', en: 'Urumqi', lonLat: [87.617, 43.793] },
-  { zh: '拉萨', trad: '拉薩', en: 'Lhasa', lonLat: [91.14, 29.645] },
-  { zh: '呼和浩特', en: 'Hohhot', lonLat: [111.751, 40.842] },
-  { zh: '石家庄', trad: '石家莊', en: 'Shijiazhuang', lonLat: [114.502, 38.045] },
-  { zh: '太原', en: 'Taiyuan', lonLat: [112.549, 37.857] },
-  { zh: '济南', trad: '濟南', en: 'Jinan', lonLat: [117.0, 36.651] },
-  { zh: '青岛', trad: '青島', en: 'Qingdao', lonLat: [120.383, 36.067] },
-  { zh: '烟台', trad: '煙台', en: 'Yantai', lonLat: [121.448, 37.464] },
-  { zh: '大连', trad: '大連', en: 'Dalian', lonLat: [121.618, 38.914] },
-  { zh: '沈阳', trad: '瀋陽', en: 'Shenyang', lonLat: [123.429, 41.796] },
-  { zh: '长春', trad: '長春', en: 'Changchun', lonLat: [125.324, 43.887] },
-  { zh: '哈尔滨', trad: '哈爾濱', en: 'Harbin', lonLat: [126.535, 45.803] },
-  { zh: '台北', trad: '臺北', en: 'Taipei', lonLat: [121.565, 25.033] },
-  { zh: '高雄', en: 'Kaohsiung', lonLat: [120.301, 22.627] }
+  { zh: '北京', en: 'Beijing', ja: '北京', ko: '베이징', lonLat: [116.407, 39.904] },
+  { zh: '上海', en: 'Shanghai', ja: '上海', ko: '상하이', lonLat: [121.473, 31.23] },
+  { zh: '天津', en: 'Tianjin', ja: '天津', ko: '톈진', lonLat: [117.201, 39.084] },
+  { zh: '重庆', trad: '重慶', en: 'Chongqing', ja: '重慶', ko: '충칭', lonLat: [106.551, 29.563] },
+  { zh: '广州', trad: '廣州', en: 'Guangzhou', ja: '広州', ko: '광저우', lonLat: [113.264, 23.129] },
+  { zh: '深圳', en: 'Shenzhen', ja: '深セン', ko: '선전', lonLat: [114.058, 22.543] },
+  { zh: '珠海', en: 'Zhuhai', ja: '珠海', ko: '주하이', lonLat: [113.576, 22.271] },
+  { zh: '佛山', en: 'Foshan', ja: '仏山', ko: '포산', lonLat: [113.122, 23.029] },
+  { zh: '东莞', trad: '東莞', en: 'Dongguan', ja: '東莞', ko: '둥관', lonLat: [113.751, 23.02] },
+  { zh: '清远', trad: '清遠', en: 'Qingyuan', ja: '清遠', ko: '칭위안', lonLat: [113.056, 23.682] },
+  { zh: '中山', en: 'Zhongshan', ja: '中山', ko: '중산', lonLat: [113.392, 22.517] },
+  { zh: '汕头', trad: '汕頭', en: 'Shantou', ja: '汕頭', ko: '산터우', lonLat: [116.708, 23.371] },
+  { zh: '香港', en: 'Hong Kong', aliases: ['HongKong'], ja: '香港', ko: '홍콩', lonLat: [114.169, 22.319] },
+  { zh: '澳门', trad: '澳門', en: 'Macao', aliases: ['Macau'], ja: 'マカオ', ko: '마카오', lonLat: [113.549, 22.199] },
+  { zh: '南宁', trad: '南寧', en: 'Nanning', ja: '南寧', ko: '난닝', lonLat: [108.366, 22.817] },
+  { zh: '桂林', en: 'Guilin', ja: '桂林', ko: '구이린', lonLat: [110.29, 25.274] },
+  { zh: '海口', en: 'Haikou', ja: '海口', ko: '하이커우', lonLat: [110.199, 20.044] },
+  { zh: '三亚', trad: '三亞', en: 'Sanya', ja: '三亜', ko: '산야', lonLat: [109.508, 18.247] },
+  { zh: '福州', en: 'Fuzhou', ja: '福州', ko: '푸저우', lonLat: [119.296, 26.074] },
+  { zh: '厦门', trad: '廈門', en: 'Xiamen', ja: '廈門', ko: '샤먼', lonLat: [118.089, 24.479] },
+  { zh: '泉州', en: 'Quanzhou', ja: '泉州', ko: '취안저우', lonLat: [118.676, 24.874] },
+  { zh: '南昌', en: 'Nanchang', ja: '南昌', ko: '난창', lonLat: [115.858, 28.682] },
+  { zh: '赣州', trad: '贛州', en: 'Ganzhou', ja: '贛州', ko: '간저우', lonLat: [114.933, 25.831] },
+  { zh: '杭州', en: 'Hangzhou', ja: '杭州', ko: '항저우', lonLat: [120.155, 30.274] },
+  { zh: '宁波', trad: '寧波', en: 'Ningbo', ja: '寧波', ko: '닝보', lonLat: [121.55, 29.874] },
+  { zh: '温州', trad: '溫州', en: 'Wenzhou', ja: '溫州', ko: '원저우', lonLat: [120.699, 27.994] },
+  { zh: '南京', en: 'Nanjing', ja: '南京', ko: '난징', lonLat: [118.796, 32.06] },
+  { zh: '苏州', trad: '蘇州', en: 'Suzhou', ja: '蘇州', ko: '수저우', lonLat: [120.585, 31.299] },
+  { zh: '无锡', trad: '無錫', en: 'Wuxi', ja: '無錫', ko: '우시', lonLat: [120.311, 31.491] },
+  { zh: '常州', en: 'Changzhou', ja: '常州', ko: '창저우', lonLat: [119.974, 31.811] },
+  { zh: '徐州', en: 'Xuzhou', ja: '徐州', ko: '쉬저우', lonLat: [117.184, 34.262] },
+  { zh: '合肥', en: 'Hefei', ja: '合肥', ko: '허페이', lonLat: [117.227, 31.821] },
+  { zh: '武汉', trad: '武漢', en: 'Wuhan', ja: '武漢', ko: '우한', lonLat: [114.305, 30.593] },
+  { zh: '长沙', trad: '長沙', en: 'Changsha', ja: '長沙', ko: '창사', lonLat: [112.938, 28.228] },
+  { zh: '郑州', trad: '鄭州', en: 'Zhengzhou', ja: '鄭州', ko: '정저우', lonLat: [113.625, 34.746] },
+  { zh: '洛阳', trad: '洛陽', en: 'Luoyang', ja: '洛陽', ko: '루오양', lonLat: [112.454, 34.619] },
+  { zh: '西安', en: "Xi'an", aliases: ['Xian'], ja: '西安', ko: '시안', lonLat: [108.94, 34.341] },
+  { zh: '成都', en: 'Chengdu', ja: '成都', ko: '청두', lonLat: [104.066, 30.572] },
+  { zh: '昆明', en: 'Kunming', ja: '昆明', ko: '쿤밍', lonLat: [102.833, 24.88] },
+  { zh: '贵阳', trad: '貴陽', en: 'Guiyang', ja: '貴陽', ko: '구이양', lonLat: [106.63, 26.647] },
+  { zh: '兰州', trad: '蘭州', en: 'Lanzhou', ja: '蘭州', ko: '란저우', lonLat: [103.834, 36.061] },
+  { zh: '西宁', trad: '西寧', en: 'Xining', ja: '西寧', ko: '시닝', lonLat: [101.778, 36.617] },
+  { zh: '银川', trad: '銀川', en: 'Yinchuan', ja: '銀川', ko: '인촨', lonLat: [106.23, 38.487] },
+  { zh: '乌鲁木齐', trad: '烏魯木齊', en: 'Urumqi', ja: 'ウルムチ', ko: '우루무치', lonLat: [87.617, 43.793] },
+  { zh: '拉萨', trad: '拉薩', en: 'Lhasa', ja: 'ラサ', ko: '라사', lonLat: [91.14, 29.645] },
+  { zh: '呼和浩特', en: 'Hohhot', ja: 'フフホト', ko: '후허하오터', lonLat: [111.751, 40.842] },
+  { zh: '石家庄', trad: '石家莊', en: 'Shijiazhuang', ja: '石家荘', ko: '스자좡', lonLat: [114.502, 38.045] },
+  { zh: '太原', en: 'Taiyuan', ja: '太原', ko: '타이위안', lonLat: [112.549, 37.857] },
+  { zh: '济南', trad: '濟南', en: 'Jinan', ja: '済南', ko: '지난', lonLat: [117.0, 36.651] },
+  { zh: '青岛', trad: '青島', en: 'Qingdao', ja: '青島', ko: '칭다오', lonLat: [120.383, 36.067] },
+  { zh: '烟台', trad: '煙台', en: 'Yantai', ja: '煙台', ko: '옌타이', lonLat: [121.448, 37.464] },
+  { zh: '大连', trad: '大連', en: 'Dalian', ja: '大連', ko: '다롄', lonLat: [121.618, 38.914] },
+  { zh: '沈阳', trad: '瀋陽', en: 'Shenyang', ja: '瀋陽', ko: '선양', lonLat: [123.429, 41.796] },
+  { zh: '长春', trad: '長春', en: 'Changchun', ja: '長春', ko: '창춘', lonLat: [125.324, 43.887] },
+  { zh: '哈尔滨', trad: '哈爾濱', en: 'Harbin', ja: 'ハルビン', ko: '하얼빈', lonLat: [126.535, 45.803] },
+  { zh: '台北', trad: '臺北', en: 'Taipei', ja: '台北', ko: '타이베이', lonLat: [121.565, 25.033] },
+  { zh: '高雄', en: 'Kaohsiung', ja: '高雄', ko: '가오슝', lonLat: [120.301, 22.627] }
 ]
 
 /** 归一化城市名（小写、去空白/撇号/连字符/句点，去「市」/「city」后缀）· normalize a city name */
@@ -123,7 +127,7 @@ export function normalizeCityKey(name: string): string {
 const CITY_LOOKUP: Map<string, [number, number]> = (() => {
   const map = new Map<string, [number, number]>()
   for (const c of CITY_TABLE) {
-    for (const alias of [c.zh, c.trad, c.en, ...(c.aliases ?? [])]) {
+    for (const alias of [c.zh, c.trad, c.en, c.ja, c.ko, ...(c.aliases ?? [])]) {
       if (!alias) continue
       const key = normalizeCityKey(alias)
       if (key && !map.has(key)) map.set(key, c.lonLat)

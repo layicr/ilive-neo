@@ -47,11 +47,11 @@ export function sanitizeHref(raw: string | null | undefined): string {
  */
 export function sanitizeLocalizedHref(text: LocalizedText | null | undefined): LocalizedText | null {
   if (!text) return null
-  return {
-    'zh-CN': sanitizeHref(text['zh-CN']),
-    ...(text.en !== undefined ? { en: sanitizeHref(text.en) } : {}),
-    ...(text['zh-Hant'] !== undefined ? { 'zh-Hant': sanitizeHref(text['zh-Hant']) } : {})
+  const out: Record<string, string> = {}
+  for (const [locale, value] of Object.entries(text)) {
+    out[locale] = sanitizeHref(value)
   }
+  return out as LocalizedText
 }
 
 export function localizeFriendLink(link: LocalizedFriendLink, locale: Locale): FriendLink {

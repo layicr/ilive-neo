@@ -7,24 +7,24 @@
  *              · `resolveFriendLinks` 空数组 / null / undefined → 返回空数组（不回退内置列表）；
  *              · 单条字段级兜底（无内置数据）：icon 缺失 → 通用图标；
  *                title 缺失 → 回退 href；description 缺失 → null；
- *              · 三语言取值（zh-CN / en / zh-Hant）各自独立；
+ *              · 五语言取值（zh-CN / en / zh-Hant / ja / ko）各自独立；
  *              · href 协议白名单：服务端 `mapFriendLink` 与前端 `resolveFriendLinks` 双层清洗，禁止
  *                `javascript:` / `data:` / `vbscript:` / `file:` 与协议相对 `//host`，剥离控制字符防绕过
  *                （同一 `sanitizeHref` 也用于歌单 / 视频外链）。
  *
  *              Covers the friend_links data chain: fetchFriendLinks DB-first (enabled=1, non-empty href,
  *              ordered by seq); missing/DB-unavailable → empty array without throwing; resolveFriendLinks
- *              returns [] for empty/null/undefined (no built-in fallback); per-field fallbacks; three locales
+ *              returns [] for empty/null/undefined (no built-in fallback); per-field fallbacks; five locales
  *              independent; href protocol allow-list enforced both server- and client-side.
  */
 import { describe, it, expect } from 'vitest'
 import { fetchFriendLinks, mapFriendLink, FRIEND_LINK_ICON_FALLBACK } from '../../server/lib/mappers'
 import type { FriendLinkRow } from '../../server/lib/mappers'
-import { resolveFriendLinks, localizeFriendLink } from '../../app/utils/friendLinks'
+import { resolveFriendLinks, localizeFriendLink, sanitizeLocalizedHref } from '../../app/utils/friendLinks'
 import type { Locale, LocalizedFriendLink } from '../../app/types'
 
-/** 语言清单（与项目 3 语言一致）· locale list */
-const LOCALES: Locale[] = ['zh-CN', 'en', 'zh-Hant']
+/** 语言清单（与项目 5 语言一致）· locale list */
+const LOCALES: Locale[] = ['zh-CN', 'en', 'zh-Hant', 'ja', 'ko']
 
 /** 最小 Client 桩（仅 fetchFriendLinks 用到的 execute(sql)）· minimal Client stub */
 function stubClient(rows: FriendLinkRow[]) {
@@ -126,19 +126,38 @@ describe('UT-13c 回退链 — 空 DB / 未迁移 / 查询失败 → 空列表',
 })
 
 describe('UT-13d 多语言取值与字段级回退', () => {
-  it('DB 含 3 语言时各 locale 取到各自文案', () => {
+  it('DB 含 5 语言时各 locale 取到各自文案（含 ja / ko）', () => {
     const link: LocalizedFriendLink = {
       id: 1,
       href: 'https://weibo.com/layicr',
       icon: 'fab fa-weibo',
-      title: { 'zh-CN': '微博', en: 'Weibo', 'zh-Hant': '微博' },
-      description: { 'zh-CN': '微博主页', en: 'Weibo profile', 'zh-Hant': '微博主頁' },
+      title: { 'zh-CN': '微博', en: 'Weibo', 'zh-Hant': '微博', ja: '微博（Weibo）', ko: '웨이보' },
+      description: { 'zh-CN': '微博主页', en: 'Weibo profile', 'zh-Hant': '微博主頁', ja: '微博（Weibo）プロフィール', ko: '웨이보 프로필' },
       seq: 1
     }
     expect(localizeFriendLink(link, 'zh-CN').title).toBe('微博')
     expect(localizeFriendLink(link, 'en').title).toBe('Weibo')
     expect(localizeFriendLink(link, 'zh-Hant').title).toBe('微博')
     expect(localizeFriendLink(link, 'zh-Hant').description).toBe('微博主頁')
+    expect(localizeFriendLink(link, 'ja').title).toBe('微博（Weibo）')
+    expect(localizeFriendLink(link, 'ja').description).toBe('微博（Weibo）プロフィール')
+    expect(localizeFriendLink(link, 'ko').title).toBe('웨이보')
+    expect(localizeFriendLink(link, 'ko').description).toBe('웨이보 프로필')
+  })
+
+  it('sanitizeLocalizedHref 清洗全部 5 语言值，过滤伪协议', () => {
+    const out = sanitizeLocalizedHref({
+      'zh-CN': 'https://a.test',
+      en: 'javascript:alert(1)',
+      'zh-Hant': '/concert/01.jpg',
+      ja: 'https://b.test',
+      ko: 'data:text/html,x'
+    })
+    expect(out?.['zh-CN']).toBe('https://a.test')
+    expect(out?.en).toBe('')
+    expect(out?.['zh-Hant']).toBe('/concert/01.jpg')
+    expect(out?.ja).toBe('https://b.test')
+    expect(out?.ko).toBe('')
   })
 
   it('DB 缺某语言 → 按 pickLocale 回退链兜底（zh-CN → en），不返回空', () => {

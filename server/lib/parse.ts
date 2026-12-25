@@ -2,13 +2,11 @@
  * 多语言 JSON 列解析 · i18n JSON column parsing
  *
  * @module server/lib/parse
- * @description 将 DB 中以 `*_i18n` TEXT 存储的 JSON（`{"zh-CN":..,"en":..,"zh-Hant":..}`；
- *              历史库可能残留已下线的 `ja`/`ko` 键，解析时按原样保留但不参与展示）
- *              解析为 `LocalizedText` / `LocalizedTags`。被 concerts / seo / friendLinks 复用，
+ * @description 将 DB 中以 `*_i18n` TEXT 存储的 JSON（`{"zh-CN":..,"en":..,"zh-Hant":..,"ja":..,"ko":..}`）
+ *              解析为 `LocalizedText` / `LocalizedTags`，未知键按原样保留。被 concerts / seo / friendLinks 复用，
  *              解析失败一律回退到 zh-CN 空值，绝不抛错。
- *              Parses JSON stored in `*_i18n` TEXT columns (`{"zh-CN":..,"en":..,"zh-Hant":..}`; legacy
- *              DBs may still contain retired `ja`/`ko` keys, kept as-is but not displayed) into
- *              `LocalizedText` / `LocalizedTags`. Reused by concerts / seo / friendLinks; on parse
+ *              Parses JSON stored in `*_i18n` TEXT columns (`{"zh-CN":..,"en":..,"zh-Hant":..,"ja":..,"ko":..}`)
+ *              into `LocalizedText` / `LocalizedTags`, keeping unknown keys as-is. Reused by concerts / seo / friendLinks; on parse
  *              failure it always falls back to an empty zh-CN value and never throws.
  */
 

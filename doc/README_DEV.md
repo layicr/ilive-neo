@@ -19,7 +19,7 @@
 - **书册加载页**：PC 目录标题 `.bk-a` 由固定 `128px` 放宽为弹性 `max-width: 300px`，长标题不再过早截断。
 - **HTML 压缩**：按归一化内容生成强 ETag，`If-None-Match` 命中返回 304；压缩 Buffer 以原始 HTML 哈希为缓存键（与 ETag 分离，避免串用户）；响应声明 `Cache-Control: private, no-cache`，`generatedAt` 固定为进程级以保证同一进程内哈希稳定。
 - **留言板审核**：主留言与回复写入均为 `is_approved=0`（待审核），公开列表仅返回已通过内容；主留言发布成功后表单下方显示绿色「留言已提交，等待审核」提示。
-- **测试**：单测 31 文件 / 453 用例、E2E 10 套件 / 74 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
+- **测试**：单测 33 文件 / 488 用例、E2E 10 套件 / 80 用例，全量通过。详见 [`../test/README.md`](../test/README.md)。
 
 ## 1. 项目简介
 
@@ -37,8 +37,8 @@
 关键原则：
 
 - **数据完全来自数据库 API**，前端不做静态数据降级。演唱会、城市、许愿数据一律从 `/api/*` 拉取。
-- **语言切换零请求**：前端 `useI18n` + `pickLocale` 在已拉取的**多语言数据**上派生（zh / en / zh-Hant 三种），不额外请求。
-- **多语言 SEO**：`app/app.vue` 统一输出 `<html lang>`、3 语言 `hreflang`（含 `x-default`）与 `og:locale` / `og:locale:alternate`；页面级 `title` / `description` 由 `app/pages/index.vue` 按 locale 输出。
+- **语言切换零请求**：前端 `useI18n` + `pickLocale` 在已拉取的**多语言数据**上派生（zh-CN / en / zh-Hant / ja / ko 五种），不额外请求。
+- **多语言 SEO**：`app/app.vue` 统一输出 `<html lang>`、5 语言 `hreflang`（含 `x-default`）与 `og:locale` / `og:locale:alternate`；页面级 `title` / `description` 由 `app/pages/index.vue` 按 locale 输出。
 - **数据库以远程 Turso 为准**：线上（Vercel）通过 `NUXT_TURSO_DATABASE_URL=libsql://...` 连接远程库；本地开发可回退到 `file:` SQLite。
 - **首屏不依赖外部 CDN**：书册遮罩由 SSR 直出并内联关键 CSS，字体 / 图标样式延后到 `bodyClose`；动态 SSR HTML 由 Nitro 插件压缩（见第 11 章）。
 
@@ -51,13 +51,13 @@
 | 框架 | Nuxt 4 (`^4.5`)、Vue 3 (`^3.5`)、Vue Router 5 |
 | 数据库 | Turso / LibSQL (`@libsql/client ^0.17`) |
 | PWA | `@vite-pwa/nuxt`（配置化 Service Worker，`/api/*` NetworkFirst）|
-| 多语言 | `@nuxtjs/i18n` v10（3 语言：zh / en / zh-Hant，`strategy: prefix_except_default`，默认 zh 无前缀）|
+| 多语言 | `@nuxtjs/i18n` v10（5 语言：zh-CN / en / zh-Hant / ja / ko，`strategy: prefix_except_default`，默认 zh 无前缀）|
 | 语言 | TypeScript（`strict` 开启，构建期 `typeCheck: false`）|
 | 动画 | GSAP 3.12.2（CDN，保留 SRI）|
 | 样式 | `public/css/main.css`（手写工具类，已移除 Google Fonts `@import` 与旧 spinner）、Font Awesome 6.4.0（CDN，`bodyClose` 加载） |
 | 首屏 | 全屏书册加载页（SSR 直出 + 内联关键 CSS）、Nitro `render:response` 动态 HTML brotli / gzip 压缩、系统字体栈兜底 |
 | SEO | Nuxt 内置 `useSeoMeta` / `useHead`（多语言 hreflang / og:locale）+ 静态 `robots.txt` / `sitemap.xml` |
-| 测试 | Vitest（单元测试，happy-dom，**31 文件 / 453 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 74 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
+| 测试 | Vitest（单元测试，happy-dom，**33 文件 / 488 用例**，含歌单/留言板 composable 套件）+ Playwright（E2E，**10 套件 / 80 用例**，桌面 / 移动双 project + CDP 20 KB/s 限速 + 零下载 Edge 模式）+ `verify-seo.mjs`（SSR head 校验脚本）|
 
 ### 核心依赖（package.json）
 
@@ -92,7 +92,7 @@ ilive_neo/
 │   ├── composables/           # [核心] 全部交互逻辑（Vue composables）
 │   │   ├── useBookLoader.ts   # 书册加载页时序调度 + 海报预取（纯 TS，假定时器单测）
 │   │   ├── useData.ts         # SSR 按当前语言请求 /api/data?lang= 单语言本地化（服务端已本地化则透传，否则前端 localizeConcert）+ 点赞覆盖；本地化派生写入请求级共享快照（app:localized，只计算一次）
-│   │   ├── useI18n.ts         # 多语言切换（zh / en / zh-Hant，useState 懒初始化）
+│   │   ├── useI18n.ts         # 多语言切换（zh-CN / en / zh-Hant / ja / ko，useState 懒初始化）
 │   │   ├── useGallery.ts      # 图片画廊（懒初始化缓存 localizedConcerts）
 │   │   ├── useSonglist.ts     # 歌单弹层（正文不随 /api/data 下发；点击时按单场 GET /api/concerts/:id 懒加载，按语言+id 缓存，hover/focus 预取；页面加载后立即预取前 5 场，20s 后串行速热其余；搜索 150ms 防抖）
 │   │   ├── useTimeline.ts     # 时间线渲染
@@ -118,7 +118,7 @@ ilive_neo/
 │       ├── thumb.ts           # 缩略图工具（thumbSrc：.jpg → _thumb.jpg；onThumbError：缺失回退原图）
 │       └── seo.ts             # SEO 纯函数（hreflang / og:locale / 描述模板 / serializeJsonLd 安全序列化）
 ├── i18n/                      # [根目录] 多语言文案（@nuxtjs/i18n v10 布局，langDir 相对此目录）
-│   └── locales/               # zh-CN.ts · en.ts · zh-Hant.ts（各语言 message，含 loadingBook 书册三语文案）
+│   └── locales/               # zh-CN.ts · en.ts · zh-Hant.ts · ja.ts · ko.ts（各语言 message，含 loadingBook 书册五语文案）
 ├── public/                    # 静态资源
 │   ├── css/  main.css         # 全局样式（已移除 @import 与旧 spinner；首屏关键 CSS 独立可解析）
 │   ├── img/  logo.jpg
@@ -159,9 +159,9 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # 递归遍历 public/concert/ 生成 600px 缩略图（_thumb.jpg，幂等；npm run thumbs）
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO 校验脚本（node 直接运行）
 ├── test/                      # 测试
-│   ├── unit/                  # Vitest 单元测试（31 文件 / 453 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
-│   ├── e2e/                   # Playwright 端到端测试（10 套件 / 74 用例，桌面/移动双 project + fixture 库种子）
-│   │   ├── book-loader.spec.ts   # 书册加载页三语文案 / 目录 / 主题首句 / 淡出 / 窄视口
+│   ├── unit/                  # Vitest 单元测试（33 文件 / 488 用例；含 useBookLoader / htmlCompression / useSonglist / useGuestbook）
+│   ├── e2e/                   # Playwright 端到端测试（10 套件 / 80 用例，桌面/移动双 project + fixture 库种子）
+│   │   ├── book-loader.spec.ts   # 书册加载页五语文案 / 目录 / 主题首句 / 淡出 / 窄视口
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s 限速、首屏关键路径、noscript 与 HTML 压缩语义
 │   ├── ui-tests.md            # UI 验收清单（手动 + 自动化，第 18 节加载页/慢网，第 19 节艺人档案）
 │   └── unit-tests.md / README.md
@@ -197,7 +197,7 @@ app/components/*.vue（各区块自管状态与生命周期）
       各自按需调用 useData / useAlbumShowcase / useGallery / useTimeline / useGuestbook …
 
 app/app.vue (setup)
-  └─ useHead + useI18n    → 全站语言相关 SEO：<html lang>、canonical、3 语言 hreflang（含 x-default）、
+  └─ useHead + useI18n    → 全站语言相关 SEO：<html lang>、canonical、5 语言 hreflang（含 x-default）、
                             og:locale / og:locale:alternate；与语言无关的静态 meta 留在 nuxt.config.ts
 ```
 
@@ -206,7 +206,7 @@ app/app.vue (setup)
 - **所有 composable 内的 `useState`/`useAsyncData` 必须懒初始化**（在 composable 函数体内调用，不可在模块顶层），否则 SSR 阶段报 `instance unavailable`。
 - 语言切换**不重新请求 API**：`localizedConcerts` 等 computed 依赖 `currentLanguage`，切换只重算前端派生值，零网络请求。
 - `app/pages/index.vue` 现为**组合根**：只保留页面级 SEO / JSON-LD、初始化编排与 body 滚动锁；交互与展示已拆到 `app/components/` 的 19 个子组件（各自直连共享 composable，**不用 props 透传** open 态，否则会产生响应式副本并与协调层的 watch 失联）。
-- 全站语言 SEO（`<html lang>` / canonical / 3 语言 hreflang / `og:locale`）由 `app/app.vue` **单一发射**（覆盖所有页面）；`index.vue` **不再重复发射 hreflang**，其 SSR `useHead` 只输出本页独有的 JSON-LD。
+- 全站语言 SEO（`<html lang>` / canonical / 5 语言 hreflang / `og:locale`）由 `app/app.vue` **单一发射**（覆盖所有页面）；`index.vue` **不再重复发射 hreflang**，其 SSR `useHead` 只输出本页独有的 JSON-LD。
 - **本地化派生请求级共享（`useData` 的 `app:localized` 快照）**：`localizedConcerts/Cities/Wishes/counts` 写入请求级共享态，首个 `useData()` 实例注册一次同步 `watch`，语言切换**只计算一次**（而非「实例数 × N」次）。⚠️ 同步器的去重标记必须挂在**快照 ref 对象**上（而非 `.value`）—— 若放进会被 SSR 序列化的 `useState`，客户端水合后会误判「已注册」而不再注册 watch，本地化快照永不填充（表现为专辑区空白 / 页面 500）。
 - **统计数字滚动（`app/composables/useCountUp.ts`）**：展示值是 `computed`——未播放时**惰性透传**目标值（不能在 setup 期取快照：SSR 阶段 `useAsyncData` 尚未 resolve 会取到 0，导致 SSR HTML 输出 0 且水合文本不一致）；客户端 `onMounted` 后下一帧归零并播放（默认 5s，easeOutCubic），可传 `repeatMs` 周期重播（首页为 120s）；命中 `prefers-reduced-motion` 时直接显示终值。
 - **错误提示的上下文安全（`app/composables/useAppError.ts`）**：vue-i18n 的 `useI18n()` 在无组件实例时会**直接抛** `Must be called at the top of a 'setup' function`。因此错误文案解析器**只在 setup 阶段注册**，之后 watch / 事件回调 / 全局监听复用它——`handleError(err, ctx, showUser=true, messageKey)` 在回调里可安全调用；新增回调时请勿在其中直接解析 i18n。
@@ -224,7 +224,7 @@ app/app.vue (setup)
 
 ```
 useAsyncData('app-data') → GET /api/data
-  ├─ concerts[]   (多语言: artist.{zh,en,zh-Hant}, team.{zh,en,zh-Hant} 团队列表, location 等同构)
+  ├─ concerts[]   (多语言: artist.{zh-CN,en,zh-Hant,ja,ko}, team.{zh-CN,en,zh-Hant,ja,ko} 团队列表, location 等同构)
   ├─ cities[]     (name 多语言 + icon + concerts 场次数)
   ├─ wishes[]     (content 多语言 + likes + liked)
   └─ stats        { totalConcerts, totalArtists (歌手+团队并集去重), totalCities }
@@ -257,7 +257,7 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
 - **universe 外链按钮（宇宙主题）**：紧邻音乐按钮，是一个静态外链 `<a class="music-btn xy-btn" target="_blank" rel="noopener noreferrer" href="http://iliveworld.lyc.la">`，点击在新标签页打开 `http://iliveworld.lyc.la`。
   - 图标为**内联 SVG**（`.xy-icon`，写在 `MusicPlayer.vue` 内）：渐变圆角方块背景（横向紫粉渐变 `#C896B2 → #D993A7`，取自设计稿图片采样色值）+ 白色「星球 + 星环 + 小星星」图形（贴合「universe / 宇宙」主题）。
   - ⚠️ `<audio id="bgMusic">` / `<source id="bgMusicSource">` 的 **id 必须保留**：`useMusic` 的 `initBgMusic` 与语言切换换源均按 id 取元素。
-  - 悬浮提示文案取自 i18n `tooltips.universe`，三语言（zh-CN / en / zh-Hant）均需维护该 key。
+  - 悬浮提示文案取自 i18n `tooltips.universe`，五语言（zh-CN / en / zh-Hant / ja / ko）均需维护该 key。
   - 基础样式在 `public/css/main.css` 的 `.xy-btn` / `.xy-icon`（复用 `.music-btn` 的圆形容器与悬浮脉冲动画）。
 
 ### 4.5 艺人档案弹窗
@@ -290,7 +290,7 @@ localizedConcerts (computed, 按 currentLanguage 选单语言)
 | `guestbook` | 留言板主留言（`nickname` + `email` + `content` + 服务端采集 `browser`/`os`/`user_agent`/`ip` + `is_approved`） |
 | `guestbook_reply` | 留言回复（关联主留言 `guestbook_id`，软删 `is_approved=2`，实际有效性由原子父留言校验保证 + `nickname` + 可选 `email` + `content` + 服务端采集字段 + `is_approved`） |
 
-所有可翻译字段统一为 **`*_i18n` JSON 列**，形如 `{"zh-CN":"…","en":"…","zh-Hant":"…"}`（由 `parseI18n` 解析，`zh-CN` 为基语言，缺失语言在 UI 层回退；历史库若残留 `ja`/`ko` 键不参与展示）。`team_i18n` 同为该结构，但每个语言值内部是团队成员名单，成员之间用「、」分隔；单人歌手时值为其本人。`location` 由 `country/province/city/venue` 四段拆分存储，映射时按 **`国家 · 省 · 市 · 场馆`** 逐语言重组（`mappers.ts` 的 `joinLocation` / `mapLocationDetail`，空段自动省略，不跨语言回退）。
+所有可翻译字段统一为 **`*_i18n` JSON 列**，形如 `{"zh-CN":"…","en":"…","zh-Hant":"…","ja":"…","ko":"…"}`（由 `parseI18n` 解析，`zh-CN` 为基语言，缺失语言在 UI 层回退）。已有库补齐 `ja`/`ko` 数据可执行 `doc/i18n-ja-ko/update-ja-ko.sql`（`json_set` 幂等追加，保留原有语言值）。`team_i18n` 同为该结构，但每个语言值内部是团队成员名单，成员之间用「、」分隔；单人歌手时值为其本人。`location` 由 `country/province/city/venue` 四段拆分存储，映射时按 **`国家 · 省 · 市 · 场馆`** 逐语言重组（`mappers.ts` 的 `joinLocation` / `mapLocationDetail`，空段自动省略，不跨语言回退）。
 
 ### 5.2 初始化
 
@@ -375,9 +375,9 @@ npm run preview    # 预览生产构建
 node .output/server/index.mjs  # 直接启动生产构建（用 PORT 指定端口，如 $env:PORT='3100'）
 npm run generate   # 生成静态站点（SSG）
 npm run db:seed    # 初始化本地空库（DROP + CREATE，⚠️ 破坏性）
-npm run test       # 运行单元测试（vitest run，31 文件 / 453 用例）
+npm run test       # 运行单元测试（vitest run，33 文件 / 488 用例）
 npm run test:watch # 监听模式运行测试
-npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 74 用例；自动 seed fixture 库并启动隔离 dev server）
+npm run test:e2e   # 运行端到端测试（Playwright，10 套件 / 80 用例；自动 seed fixture 库并启动隔离 dev server）
 npx playwright test --list     # 仅列出用例，核对套件 / 用例数
 npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb.jpg，幂等；新增图片后一键补齐）
 ```
@@ -399,7 +399,7 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 | POST | `/api/guestbook/reply` | 发布回复（body `{ guestbookId, nickname, content, email? }`，邮箱可选，提交后待审核 `is_approved=0`），父留言不存在/未通过 404 |
 
 > 前端调用 `/api/data`、`/api/concerts/:id`、`POST /api/like` 与留言板三接口（`GET /api/guestbook`、`POST /api/guestbook`、`POST /api/guestbook/reply`）。
-> **歌单按需加载**：`useSonglist` 按「语言 + 演唱会 id」缓存正文；点击按钮时懒加载 `GET /api/concerts/:id?lang=xx`（弹窗先开并显示 loading），hover / focus 预取复用同一份缓存与在途 Promise（hover 失败静默、点击可重试）；页面加载后 `TimelineSection` **立即串行预取时间线前 5 场有歌单的**（`prefetchInitialSonglists`），20s 后再调度一次**全量串行速热**（`scheduleSonglistWarmup`，每语言每会话一次，自动跳过已缓存），逐个预取其余歌单进缓存（避免一次性并发 20 个请求）；首屏因此不再随 `/api/data` 下发全部歌单（原 607 首三语文案）。
+> **歌单按需加载**：`useSonglist` 按「语言 + 演唱会 id」缓存正文；点击按钮时懒加载 `GET /api/concerts/:id?lang=xx`（弹窗先开并显示 loading），hover / focus 预取复用同一份缓存与在途 Promise（hover 失败静默、点击可重试）；页面加载后 `TimelineSection` **立即串行预取时间线前 5 场有歌单的**（`prefetchInitialSonglists`），20s 后再调度一次**全量串行速热**（`scheduleSonglistWarmup`，每语言每会话一次，自动跳过已缓存），逐个预取其余歌单进缓存（避免一次性并发 20 个请求）；首屏因此不再随 `/api/data` 下发全部歌单（原 607 首多语言文案）。
 > 点赞计数并入 `/api/data`（不新增 GET 请求）；为避免共享缓存把「按 IP 的 liked」串给其他访问者，
 > `/api/data` 拆为「内层缓存共享数据 + 外层按 IP 合并 liked」，并覆盖响应头为 `private, no-store`；
 > 命中条件请求时内层返回 `undefined`（Nitro 已响应 304），外层判空后提前返回。
@@ -426,13 +426,13 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 ### 9.2 静态文件
 
 - `public/robots.txt`：允许所有爬虫，`Disallow: /api/`，引用 sitemap。
-- `public/sitemap.xml`：当前仅收录默认语言首页（`https://ilive.lyc.la/`，含 `zh-CN` 一条 `xhtml:link` 备用链接）。3 语言 hreflang 由 `app/app.vue` 在页面 head 中**统一输出**（覆盖所有页面），不依赖 sitemap。
+- `public/sitemap.xml`：当前仅收录默认语言首页（`https://ilive.lyc.la/`，含 `zh-CN` 一条 `xhtml:link` 备用链接）。5 语言 hreflang 由 `app/app.vue` 在页面 head 中**统一输出**（覆盖所有页面），不依赖 sitemap。
 
 ### 9.3 动态元信息（`app/pages/index.vue`）
 
-- `useSeoMeta`：随语言输出 title/description/og/twitter，keywords/description 从数据库歌手 + 团队并集去重后动态生成（3 种语言的描述模板见 `app/utils/seo.ts`）。
+- `useSeoMeta`：随语言输出 title/description/og/twitter，keywords/description 从数据库歌手 + 团队并集去重后动态生成（5 种语言的描述模板见 `app/utils/seo.ts`）。
 - JSON-LD：WebSite + Person + ItemList + MusicEvent（每场演唱会）。
-- hreflang / canonical：`zh-CN` / `en` / `zh-Hant` + `x-default`（默认语言 `zh` 的 href 为 `https://ilive.lyc.la/`，无 `/zh` 前缀）—— 由 `app/app.vue` 统一发射，页面不再重复。
+- hreflang / canonical：`zh-CN` / `en` / `zh-Hant` / `ja` / `ko` + `x-default`（默认语言 `zh` 的 href 为 `https://ilive.lyc.la/`，无 `/zh` 前缀）—— 由 `app/app.vue` 统一发射，页面不再重复。
 - `<html lang>` 与 `og:locale` / `og:locale:alternate`：由 `app/app.vue` 统一输出（`app/utils/seo.ts` 的 `LOCALE_LANG` / `toOgLocale` / `buildHreflangLinks` / `toLocaleUrl` 纯函数）。
 
 ---
@@ -482,7 +482,7 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 - `app/components/SiteLoader.vue`：旧 spinner 重写为全屏书册（封面 / 左页目录 / 右页演出详情 / 底部进度条），桌面双页（PC 目录标题 `.bk-a` 弹性 `max-width: 300px`，长标题不再过早截断）、窄视口单页迷你目录；无按钮、无跳过提示，`aria-busy="true"`，`:data-finish` 输出 `ready | timeout | error` 便于排查。
 - SSR 直出 `#loader` 并**内联关键 CSS**（不等 JS 水合、不等外部 CDN）；`<SiteLoader />` 与首页内容区同级，避免祖先层叠上下文影响 `position: fixed`。
 - **整页会话只播放一次**：`bookLoaderSession`（`useBookLoader.ts` 的模块级标记）保证 SPA 语言切换重建页面组件时不再渲染遮罩；`<script setup>` 顶层变量属于组件实例、会被重建重置，故标记必须放模块作用域。该标记只在客户端 `onMounted` 写入，SSR 每次仍直出遮罩且无跨请求污染；`test/e2e/ticket-modal.spec.ts` 断言语言切换后 `#loader` 数量为 0。
-- 数据全部来自 `/api/data`：目录行数 / 年份、右页演出信息；引文为当前语言 `theme` 的**第一句话**（`app/utils/index.ts` 的 `firstSentence()`：先按换行取首段，再按中英文句末标点切分，英文句点需后接空格 / 大写 / 中文才切）；海报走 `thumbSrc()` 的 `_thumb.jpg`。三语文案在 `i18n/locales/*.ts` 的 `loadingBook`（已移除 `tocFoot` 与静态 `quotes`）。
+- 数据全部来自 `/api/data`：目录行数 / 年份、右页演出信息；引文为当前语言 `theme` 的**第一句话**（`app/utils/index.ts` 的 `firstSentence()`：先按换行取首段，再按中英文句末标点切分，英文句点需后接空格 / 大写 / 中文才切）；海报走 `thumbSrc()` 的 `_thumb.jpg`。五语文案在 `i18n/locales/*.ts` 的 `loadingBook`（已移除 `tocFoot` 与静态 `quotes`）。
 - 时序与预取抽到 `app/composables/useBookLoader.ts`（纯 TS + 假定时器单测）：
 
 | 常量 | 值 | 作用 |
@@ -516,7 +516,7 @@ npm run thumbs     # 递归生成 public/concert/ 下缺失的缩略图（_thumb
 
 - `test/e2e/slow-network.spec.ts`：CDP `Network.emulateNetworkConditions` 模拟 **20 KB/s 下行 / 500 ms RTT**，断言遮罩立即成为 fixed 全屏、水合前不被 15s 兜底提前隐藏、恢复带宽后正常淡出；另断言 head 无阻塞外部 CSS、`noscript` 含 `<style>`，以及压缩语义（200 页 br 可解压 / 404 明文 / `q=0` 不压缩 / 强 ETag 命中 `If-None-Match` 返回 304 / `Cache-Control: private, no-cache`）。
 - dev server 会把 Vue 依赖拆成大量模块请求，全程限速时水合无法在 120 s 用例超时内完成 → **仅首屏关键路径阶段限速约 8 s**，随后恢复带宽继续验证水合与淡出。
-- `test/e2e/book-loader.spec.ts`（7 例）覆盖三语文案、目录数量 / 年份、主题首句、无按钮、进度条、淡出、窄视口单页书册与桌面目录标题完整显示。
+- `test/e2e/book-loader.spec.ts`（9 例）覆盖五语书册文案、目录数量 / 年份、主题首句、无按钮、进度条、淡出、窄视口单页书册与桌面目录标题完整显示。
 - 写状态隔离：E2E 串行共享 fixture 库，点赞限流用例改用**不存在的演唱会 id**（限流判定早于存在性校验，仍触发 429 但零写库），`ui-structure.spec.ts` 的点赞数以 `/api/data` 当前值为动态基准，避免前序用例改动造成假失败。
 
 ---

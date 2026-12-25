@@ -1,4 +1,4 @@
-**[中文](README.md)** | **[ENGLISH]**
+**[中文](README.md)** | **[ENGLISH](README_en.md)** | **[繁體中文](README_zh-Hant.md)** | **[日本語](README_ja.md)** | **[한국어](README_ko.md)**
 
 
 # 🌍 Concert Trail
@@ -7,17 +7,17 @@
 | 🔢 # | 🎉 Artist | 🎤 Concert | 🌍 Country | 📍 Province | 🏙️ City | 📌 Venue | 📅 Year | 📅 Month | 📅 Day | 🎬 Video |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 22 | Phoenix Legend | EVERYTHING GOES WELL | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 12 | 06 | [Watch](https://space.bilibili.com/29825132/lists/9739232) |
-| 21 | Angela Zhang、Ado、Michael Wong、Jeff Chang | Super Music Heroes LIVE | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 11 | 22 | [Watch](https://space.bilibili.com/29825132/lists/9634758) |
+| 21 | Angela Chang, Ado, Michael Wong, Jeff Chang | Super Music Heroes LIVE | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 11 | 22 | [Watch](https://space.bilibili.com/29825132/lists/9634758) |
 | 20 | Fish Leong | Best, If I Don't Sing Love Songs | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 11 | 14 | [Watch](https://space.bilibili.com/29825132/lists/9575176) |
 | 19 | 5566 | Never Ending | China | Guangdong | Guangzhou | Guangzhou Tianhe Sports Center Gymnasium | 2026 | 10 | 31 | [Watch](https://space.bilibili.com/29825132/lists/9472395) |
 | 18 | Vae | Anbo Conjecture | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 10 | 30 | - |
 | 17 | F✦FOREVER | F✦FOREVER Stellar City | China | Guangdong | Guangzhou | Guangdong Olympic Sports Center | 2026 | 10 | 17 | [Watch](https://space.bilibili.com/29825132/lists/9358158) |
 | 16 | Jordan Chan | BIG MAN One Man | China | Guangdong | Shenzhen | Shenzhen Bay Sports Center | 2026 | 10 | 06 | [Watch](https://space.bilibili.com/29825132/lists/9311365) |
-| 15 | Ele Yan、Pakho Chau、Wilber Pan、Li Ronghao | Chaoyin Storm Super | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 10 | 03 | - |
+| 15 | Ele Yan, Pakho Chau, Wilber Pan, Li Ronghao | Chaoyin Storm Super | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 10 | 03 | - |
 | 14 | Power Station | All the Way Forward | China | Guangdong | Shenzhen | Shenzhen Sports Center Gymnasium | 2026 | 07 | 04 | [Watch](https://space.bilibili.com/29825132/lists/8505134)  |
 | 13 | Justin Lo | COME TOGETHER | China | Guangdong | Dongguan | Dongguan Basketball Center | 2026 | 06 | 27 | [Watch](https://space.bilibili.com/29825132/lists/8454643) |
 | 12 | Li Ronghao | Dark Horse | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 05 | 24 | [Watch](https://space.bilibili.com/29825132/lists/8201616) |
-| 11 | Jolin Cai | PLEASURE World Tour | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 05 | 03 | [Watch](https://space.bilibili.com/29825132/lists/8034050) |
+| 11 | Jolin Tsai | PLEASURE World Tour | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 05 | 03 | [Watch](https://space.bilibili.com/29825132/lists/8034050) |
 | 10 | Jay Chou | CARNIVAL Ⅱ World Tour | China | Guangxi | Nanning | Guangxi Sports Center Stadium | 2026 | 04 | 17 | [Watch](https://space.bilibili.com/29825132/lists/7941208) |
 | 9 | Wu Bai | Rock Star 2 | China | Jiangxi | Nanchang | Nanchang International Sports Center Stadium | 2026 | 01 | 09 | [Watch](https://space.bilibili.com/29825132/lists/7719548) |
 | 8 | Li Ronghao | Dark Horse | China | Guangdong | Qingyuan | Qingyuan Sports Center Stadium | 2026 | 01 | 02 | [Watch](https://space.bilibili.com/29825132/lists/7719488) |
