@@ -3,7 +3,7 @@
  *
  * @description 覆盖 SEO 参数数据库化（见 doc/SEO_DB_MIGRATION.md）的三条关键链路：
  *              1. `fetchSiteSeo` 的「DB 优先 + 逐字段代码级回退」——空库 / 字段为空 / 查询失败均不返回空文案；
- *              2. 多语言取值——5 语言各自取到 DB 文案，缺语言时按 pickLocale 回退链兜底；
+ *              2. 多语言取值——6 语言各自取到 DB 文案，缺语言时按 pickLocale 回退链兜底；
  *              3. 空 DB 场景——DB 无值时不出现空 title / description（回退到 message 组合与描述模板）。
  *              另覆盖「部署维度」的站点地址解析与 canonical 语言前缀（不进 DB，由 runtimeConfig 提供）。
  *
@@ -11,7 +11,7 @@
  *
  *              Covers the three key chains of the SEO-params-in-DB migration: (1) fetchSiteSeo's
  *              DB-first + per-field code fallback (never empty copy for empty DB / empty field / failed
- *              query); (2) multi-locale resolution (5 locales resolve their DB copy, missing → pickLocale
+ *              query); (2) multi-locale resolution (6 locales resolve their DB copy, missing → pickLocale
  *              fallback chain); (3) empty-DB case (no empty title/description). Also covers deployment-level
  *              site-URL resolution and canonical language prefix. All use a minimal client stub, no real DB.
  */
@@ -57,11 +57,11 @@ const SEED_SETTINGS_ROW = {
   site_url: 'https://ilive.lyc.la'
 }
 
-/** 一份"库里有值"的 5 语言 SEO 文案行 · populated site_seo_i18n rows */
+/** 一份"库里有值"的 6 语言 SEO 文案行 · populated site_seo_i18n rows */
 const SEED_SEO_ROWS = [
-  { key: 'site_title', value_i18n: T({ 'zh-CN': 'Layicr演唱会足迹', en: 'Layicr Concert Journey', 'zh-Hant': 'Layicr演唱會足跡', ja: 'Layicr コンサートの足跡', ko: 'Layicr 콘서트 발자취' }) },
-  { key: 'site_description', value_i18n: T({ 'zh-CN': 'Layicr的个人演唱会足迹记录网站。', en: "Layicr's personal concert journey site.", 'zh-Hant': 'Layicr 的個人演唱會足跡記錄網站。', ja: 'Layicr の個人コンサートの足跡を記録するサイト。', ko: 'Layicr의 개인 콘서트 발자취 기록 사이트.' }) },
-  { key: 'keywords', value_i18n: T({ 'zh-CN': '演唱会足迹,演唱会记录', en: 'concert journey,concert record', 'zh-Hant': '演唱會足跡,演唱會記錄', ja: 'コンサートの足跡,コンサート記録', ko: '콘서트 발자취,콘서트 기록' }) }
+  { key: 'site_title', value_i18n: T({ 'zh-CN': 'Layicr演唱会足迹', en: 'Layicr Concert Journey', 'zh-Hant': 'Layicr演唱會足跡', 'zh-HK': 'Layicr演唱會足跡', ja: 'Layicr コンサートの足跡', ko: 'Layicr 콘서트 발자취' }) },
+  { key: 'site_description', value_i18n: T({ 'zh-CN': 'Layicr的个人演唱会足迹记录网站。', en: "Layicr's personal concert journey site.", 'zh-Hant': 'Layicr 的個人演唱會足跡記錄網站。', 'zh-HK': 'Layicr 嘅個人演唱會足跡記錄網站。', ja: 'Layicr の個人コンサートの足跡を記録するサイト。', ko: 'Layicr의 개인 콘서트 발자취 기록 사이트.' }) },
+  { key: 'keywords', value_i18n: T({ 'zh-CN': '演唱会足迹,演唱会记录', en: 'concert journey,concert record', 'zh-Hant': '演唱會足跡,演唱會記錄', 'zh-HK': '演唱會足跡,演唱會記錄', ja: 'コンサートの足跡,コンサート記録', ko: '콘서트 발자취,콘서트 기록' }) }
 ]
 
 afterEach(() => {
@@ -69,7 +69,7 @@ afterEach(() => {
 })
 
 describe('fetchSiteSeo — DB 优先', () => {
-  it('库中有值时按字段取回，并返回 5 语言文案', async () => {
+  it('库中有值时按字段取回，并返回 6 语言文案', async () => {
     const client = stubSeoClient({ settings: [SEED_SETTINGS_ROW], seo: SEED_SEO_ROWS })
     const seo = await fetchSiteSeo(client)
 
@@ -170,14 +170,14 @@ describe('fetchSiteSeo — 代码级回退（关键：DB 挂了 SEO 不能为空
   })
 })
 
-describe('多语言取值 — 5 语言各自取到 DB 文案', () => {
-  it('DB 有 5 语言时，各 locale 取到各自文案且互不相同', async () => {
+describe('多语言取值 — 6 语言各自取到 DB 文案', () => {
+  it('DB 有 6 语言时，各 locale 取到各自文案（标题/关键词粤语同繁体，描述各异）', async () => {
     const seo = await fetchSiteSeo(stubSeoClient({ settings: [SEED_SETTINGS_ROW], seo: SEED_SEO_ROWS }))
     const title = seo.i18n.site_title
     const description = seo.i18n.site_description
     const keywords = seo.i18n.keywords
 
-    expect(LOCALES).toEqual(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko'])
+    expect(LOCALES).toEqual(['zh-CN', 'zh-Hant', 'en', 'zh-HK', 'ja', 'ko'])
 
     const titles = LOCALES.map((l) => pickLocale(title, l))
     const descriptions = LOCALES.map((l) => pickLocale(description, l))
@@ -186,16 +186,19 @@ describe('多语言取值 — 5 语言各自取到 DB 文案', () => {
     expect(titles.every((t) => t.trim() !== '')).toBe(true)
     expect(descriptions.every((d) => d.trim() !== '')).toBe(true)
     expect(keywordsList.every((k) => k.trim() !== '')).toBe(true)
-    // 五种语言各不相同
-    expect(new Set(titles).size).toBe(LOCALES.length)
+    // 描述 6 种语言各不相同
     expect(new Set(descriptions).size).toBe(LOCALES.length)
-    expect(new Set(keywordsList).size).toBe(LOCALES.length)
+    // 标题 / 关键词为专名与繁体词，粤语（zh-HK）与繁体（zh-Hant）同值，其余各异
+    expect(new Set(titles).size).toBe(LOCALES.length - 1)
+    expect(new Set(keywordsList).size).toBe(LOCALES.length - 1)
 
     expect(pickLocale(title, 'zh-CN')).toBe('Layicr演唱会足迹')
-    expect(pickLocale(title, 'en')).toBe('Layicr Concert Journey')
     expect(pickLocale(title, 'zh-Hant')).toBe('Layicr演唱會足跡')
+    expect(pickLocale(title, 'en')).toBe('Layicr Concert Journey')
+    expect(pickLocale(title, 'zh-HK')).toBe('Layicr演唱會足跡')
     expect(pickLocale(title, 'ja')).toBe('Layicr コンサートの足跡')
     expect(pickLocale(title, 'ko')).toBe('Layicr 콘서트 발자취')
+    expect(pickLocale(description, 'zh-HK')).toBe('Layicr 嘅個人演唱會足跡記錄網站。')
   })
 
   it('库中缺某语言时按 pickLocale 回退链兜底（不返回空）', async () => {
@@ -233,7 +236,7 @@ describe('空 DB 场景 — 页面 SEO 不出现空 title / description', () => 
     expect(keywords.trim()).not.toBe('')
   })
 
-  it('5 语言描述模板回退均不为空', () => {
+  it('6 语言描述模板回退均不为空', () => {
     for (const l of LOCALES) {
       expect(buildSiteDescription(l as Locale, '').trim()).not.toBe('')
       expect(buildSiteDescription(l as Locale, 'Mayday').trim()).not.toBe('')

@@ -2,7 +2,7 @@
 /**
  * 应用根组件 · App root component
  * @description 渲染页面与全局 Toast，并输出「全站级 · 语言相关」SEO 元信息：
- *              按当前 locale 设置 <html lang>、5 个语言的 hreflang（含 x-default）、og:locale。
+ *              按当前 locale 设置 <html lang>、6 个语言的 hreflang（含 x-default）、og:locale。
  *              页面级 title/description/og/twitter 由 app/pages/index.vue 的 useSeoMeta 负责；
  *              与语言无关的静态 meta（og:type/og:image/robots 等）留在 nuxt.config 的 app.head。
  *              Renders page + toast, and the site-wide locale-aware SEO tags.

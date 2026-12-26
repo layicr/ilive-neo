@@ -1,7 +1,7 @@
 -- 演唱会足迹数据库 schema · Concert-journey database schema
 -- 多语言模型：每个可翻译字段以单个 `*_i18n` TEXT 存储 JSON
 -- Multi-locale model: each translatable field is stored as a single `*_i18n` TEXT (JSON)
---   {"zh-CN":.., "en":.., "zh-Hant":.., "ja":.., "ko":..}
+--   {"zh-CN":.., "zh-Hant":.., "en":.., "zh-HK":.., "ja":.., "ko":..}
 -- 未来新增语言只需补 JSON，无需 ALTER TABLE。· Adding a new language only needs extra JSON, no ALTER TABLE.
 
 -- 演唱会主表 · Concerts
@@ -52,7 +52,7 @@ CREATE INDEX IF NOT EXISTS idx_concert_likes_ip ON concert_likes(ip);
 CREATE TABLE IF NOT EXISTS concert_tags (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   concert_id  INTEGER NOT NULL REFERENCES concerts(id) ON DELETE CASCADE,  -- 演唱会编号 · concert id
-  i18n        TEXT NOT NULL,                      -- {"zh-CN":"..","en":"..","zh-Hant":"..","ja":"..","ko":".."}（值可为字符串或数组；parseTags 两种均兼容）
+  i18n        TEXT NOT NULL,                      -- {"zh-CN":"..","zh-Hant":"..","en":"..","zh-HK":"..","ja":"..","ko":".."}（值可为字符串或数组；parseTags 两种均兼容）
   seq         INTEGER DEFAULT 0                   -- 排序 · sort order
 );
 
@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS wishes (
 -- ==================== 站点级 SEO 设置 · Site-level SEO settings ====================
 -- 说明：内容/运营维度的 SEO 参数（title / description / keywords / og:image / twitter:*）
 -- Note: content/operation-level SEO params (title / description / keywords / og:image / twitter:*) are
---        moved into the database, supporting 5-locale online config without rebuild.
+--        moved into the database, supporting 6-locale online config without rebuild.
 --       代码层始终保留回退默认值（见 server/lib/mappers.ts 的 fetchSiteSeo），DB 不可用时不降级为空。
 --       The code layer keeps fallbacks (see fetchSiteSeo) so it never degrades to empty when the DB is unavailable.
 -- 注意：SITE_URL（域名）属「部署维度」而非内容维度，不入库，见 nuxt.config.ts 的
@@ -127,15 +127,15 @@ INSERT OR IGNORE INTO site_settings (id, og_image, twitter_site, twitter_creator
 VALUES (1, '/img/og-image.svg', '@layicr', '@layicr', 'layicr', 'index, follow', 'https://ilive.lyc.la');
 
 INSERT OR IGNORE INTO site_seo_i18n (key, value_i18n) VALUES
-  ('site_title', json_object('zh-CN','Layicr演唱会足迹','en','Layicr Concert Journey','zh-Hant','Layicr演唱會足跡', 'ja', 'Layicr コンサートの足跡', 'ko', 'Layicr 콘서트 발자취')),
-  ('site_description', json_object('zh-CN','Layicr的个人演唱会足迹记录网站。','en','Layicr''s personal concert journey site.','zh-Hant','Layicr 的個人演唱會足跡記錄網站。', 'ja', 'Layicr の個人コンサートの足跡を記録するサイト。', 'ko', 'Layicr의 개인 콘서트 발자취 기록 사이트.')),
-  ('keywords', json_object('zh-CN','演唱会足迹,演唱会记录','en','concert journey,concert record','zh-Hant','演唱會足跡,演唱會記錄', 'ja', 'コンサートの足跡,コンサート記録', 'ko', '콘서트 발자취,콘서트 기록'));
+  ('site_title', json_object('zh-CN','Layicr演唱会足迹','zh-Hant','Layicr演唱會足跡','en','Layicr Concert Journey','zh-HK','Layicr演唱會足跡','ja','Layicr コンサートの足跡','ko','Layicr 콘서트 발자취')),
+  ('site_description', json_object('zh-CN','Layicr的个人演唱会足迹记录网站。','zh-Hant','Layicr 的個人演唱會足跡記錄網站。','en','Layicr''s personal concert journey site.','zh-HK','Layicr 嘅個人演唱會足跡記錄網站。','ja','Layicr の個人コンサートの足跡を記録するサイト。','ko','Layicr의 개인 콘서트 발자취 기록 사이트.')),
+  ('keywords', json_object('zh-CN','演唱会足迹,演唱会记录','zh-Hant','演唱會足跡,演唱會記錄','en','concert journey,concert record','zh-HK','演唱會足跡,演唱會記錄','ja','コンサートの足跡,コンサート記録','ko','콘서트 발자취,콘서트 기록'));
 
 -- ==================== 友情链接 · Friend links ====================
 -- 说明：页脚社交/友情链接原先硬编码在 app/composables/useFriendLink.ts，现下沉到数据库，
 -- Note: footer social/friend links were hard-coded in useFriendLink.ts; now moved to the DB,
---       支持 5 语言在线配置（沿用 *_i18n JSON 惯例）；代码层始终保留回退列表（见该 composable），
---       supporting 5-locale online config (the *_i18n JSON convention); the code keeps a fallback list (see the composable),
+--       支持 6 语言在线配置（沿用 *_i18n JSON 惯例）；代码层始终保留回退列表（见该 composable），
+--       supporting 6-locale online config (the *_i18n JSON convention); the code keeps a fallback list (see the composable),
 --       DB 为空 / 缺字段 / 查询失败时页面照常渲染，不出现空列表或空名称。
 --       so the page still renders (no empty list/name) when the DB is empty / missing / failing.
 --       与 SEO 同理：href 等「结构字段」入库，仅「内容/运营」维度的文案需多语言。
@@ -157,32 +157,32 @@ CREATE TABLE IF NOT EXISTS friend_links (
 -- INSERT OR IGNORE keeps it idempotent: re-running never errors nor overwrites operator-edited values.
 INSERT OR IGNORE INTO friend_links (href, icon, title_i18n, description_i18n, seq, enabled) VALUES
   ('https://www.lyc.la', 'fas fa-globe',
-   json_object('zh-CN','lyc.la','en','lyc.la','zh-Hant','lyc.la', 'ja', 'lyc.la', 'ko', 'lyc.la'),
-   json_object('zh-CN','Layicr 的个人网站','en','Layicr''s personal site','zh-Hant','Layicr 的個人網站', 'ja', 'Layicr の個人サイト', 'ko', 'Layicr의 개인 웹사이트'), 1, 1),
+   json_object('zh-CN','lyc.la','zh-Hant','lyc.la','en','lyc.la','zh-HK','lyc.la','ja','lyc.la','ko','lyc.la'),
+   json_object('zh-CN','Layicr 的个人网站','zh-Hant','Layicr 的個人網站','en','Layicr''s personal site','zh-HK','Layicr 嘅個人網站','ja','Layicr の個人サイト','ko','Layicr의 개인 웹사이트'), 1, 1),
   ('https://github.com/layicr/ilive_neo', 'fab fa-github',
-   json_object('zh-CN','GitHub','en','GitHub','zh-Hant','GitHub', 'ja', 'GitHub', 'ko', 'GitHub'),
-   json_object('zh-CN','GitHub','en','GitHub repository','zh-Hant','GitHub', 'ja', 'GitHub リポジトリ', 'ko', 'GitHub 저장소'), 2, 1),
+   json_object('zh-CN','GitHub','zh-Hant','GitHub','en','GitHub','zh-HK','GitHub','ja','GitHub','ko','GitHub'),
+   json_object('zh-CN','GitHub','zh-Hant','GitHub','en','GitHub repository','zh-HK','GitHub','ja','GitHub リポジトリ','ko','GitHub 저장소'), 2, 1),
   ('https://weibo.com/layicr', 'fab fa-weibo',
-   json_object('zh-CN','微博','en','Weibo','zh-Hant','微博', 'ja', '微博（Weibo）', 'ko', '웨이보'),
-   json_object('zh-CN','微博','en','Weibo profile','zh-Hant','微博', 'ja', '微博（Weibo）プロフィール', 'ko', '웨이보 프로필'), 3, 1),
+   json_object('zh-CN','微博','zh-Hant','微博','en','Weibo','zh-HK','微博','ja','微博（Weibo）','ko','웨이보'),
+   json_object('zh-CN','微博','zh-Hant','微博','en','Weibo profile','zh-HK','微博','ja','微博（Weibo）プロフィール','ko','웨이보 프로필'), 3, 1),
   ('https://mp.weixin.qq.com/s/S1sq45LC_iQuCLYxzoaRkw', 'fab fa-weixin',
-   json_object('zh-CN','微信','en','WeChat','zh-Hant','微信', 'ja', '微信（WeChat）', 'ko', '위챗'),
-   json_object('zh-CN','微信','en','WeChat official account','zh-Hant','微信', 'ja', '微信（WeChat）公式アカウント', 'ko', '위챗 공식 계정'), 4, 1),
+   json_object('zh-CN','微信','zh-Hant','微信','en','WeChat','zh-HK','微信','ja','微信（WeChat）','ko','위챗'),
+   json_object('zh-CN','微信','zh-Hant','微信','en','WeChat official account','zh-HK','微信','ja','微信（WeChat）公式アカウント','ko','위챗 공식 계정'), 4, 1),
   ('https://v.douyin.com/5nAiAZQoUXw/', 'fab fa-tiktok',
-   json_object('zh-CN','抖音','en','Douyin','zh-Hant','抖音', 'ja', '抖音（Douyin）', 'ko', '두인'),
-   json_object('zh-CN','抖音','en','Douyin profile','zh-Hant','抖音', 'ja', '抖音（Douyin）プロフィール', 'ko', '두인 프로필'), 5, 1),
+   json_object('zh-CN','抖音','zh-Hant','抖音','en','Douyin','zh-HK','抖音','ja','抖音（Douyin）','ko','두인'),
+   json_object('zh-CN','抖音','zh-Hant','抖音','en','Douyin profile','zh-HK','抖音','ja','抖音（Douyin）プロフィール','ko','두인 프로필'), 5, 1),
   ('https://space.bilibili.com/29825132', 'fa fa-video-camera',
-   json_object('zh-CN','B站','en','Bilibili','zh-Hant','B站', 'ja', 'Bilibili（ビリビリ）', 'ko', '빌리빌리'),
-   json_object('zh-CN','哔哩哔哩','en','Bilibili profile','zh-Hant','嗶哩嗶哩', 'ja', 'Bilibili（ビリビリ）プロフィール', 'ko', '빌리빌리 프로필'), 6, 1),
+   json_object('zh-CN','B站','zh-Hant','B站','en','Bilibili','zh-HK','B站','ja','Bilibili（ビリビリ）','ko','빌리빌리'),
+   json_object('zh-CN','哔哩哔哩','zh-Hant','嗶哩嗶哩','en','Bilibili profile','zh-HK','嗶哩嗶哩','ja','Bilibili（ビリビリ）プロフィール','ko','빌리빌리 프로필'), 6, 1),
   ('https://twitter.com/layicr', 'fab fa-twitter',
-   json_object('zh-CN','推特','en','Twitter','zh-Hant','推特', 'ja', 'Twitter（X）', 'ko', '트위터'),
-   json_object('zh-CN','推特','en','Twitter profile','zh-Hant','推特', 'ja', 'Twitter（X）プロフィール', 'ko', '트위터 프로필'), 7, 1),
+   json_object('zh-CN','推特','zh-Hant','推特','en','Twitter','zh-HK','推特','ja','Twitter（X）','ko','트위터'),
+   json_object('zh-CN','推特','zh-Hant','推特','en','Twitter profile','zh-HK','推特','ja','Twitter（X）プロフィール','ko','트위터 프로필'), 7, 1),
   ('https://www.instagram.com/ilayicr', 'fab fa-instagram',
-   json_object('zh-CN','Instagram','en','Instagram','zh-Hant','Instagram', 'ja', 'Instagram', 'ko', 'Instagram'),
-   json_object('zh-CN','Instagram','en','Instagram profile','zh-Hant','Instagram', 'ja', 'Instagram プロフィール', 'ko', '인스타그램 프로필'), 8, 1),
+   json_object('zh-CN','Instagram','zh-Hant','Instagram','en','Instagram','zh-HK','Instagram','ja','Instagram','ko','Instagram'),
+   json_object('zh-CN','Instagram','zh-Hant','Instagram','en','Instagram profile','zh-HK','Instagram','ja','Instagram プロフィール','ko','인스타그램 프로필'), 8, 1),
   ('https://www.facebook.com/layicr', 'fab fa-facebook',
-   json_object('zh-CN','Facebook','en','Facebook','zh-Hant','Facebook', 'ja', 'Facebook', 'ko', 'Facebook'),
-   json_object('zh-CN','Facebook','en','Facebook profile','zh-Hant','Facebook', 'ja', 'Facebook プロフィール', 'ko', '페이스북 프로필'), 9, 1);
+   json_object('zh-CN','Facebook','zh-Hant','Facebook','en','Facebook','zh-HK','Facebook','ja','Facebook','ko','Facebook'),
+   json_object('zh-CN','Facebook','zh-Hant','Facebook','en','Facebook profile','zh-HK','Facebook','ja','Facebook プロフィール','ko','페이스북 프로필'), 9, 1);
 
 -- ==================== 访客留言板 · Guestbook ====================
 -- 说明：访客留言（主留言）与回复（子留言）两张表。内容字段直接存 Unicode 文本（含 emoji），

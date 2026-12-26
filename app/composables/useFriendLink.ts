@@ -6,7 +6,7 @@
  *              DB 为空 / 未迁移 / 查询失败 → 展示空列表（无内置回退）。
  *
  *              语言切换零请求：仅按当前 locale 重新本地化同一份数据。
- *              zh-Hant 初版为机翻，需人工校对。
+ *              zh-Hant / zh-HK 译文需人工校对。
  */
 import { computed } from 'vue'
 import { useData } from './useData'

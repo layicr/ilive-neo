@@ -12,7 +12,7 @@
  *
  * 本阶段修正（对实际 DOM 契约）
  *  - 语言菜单由 `v-show="langOpen"` 控制显隐，**没有** `open` 类 → 断言改为可见性，而非 class
- *  - 页脚 tagline（#footer-text）在五种语言下均为「有意留空」，不再断言其非空
+ *  - 页脚 tagline（#footer-text）在六种语言下均为「有意留空」，不再断言其非空
  */
 import { expect, test } from '@playwright/test'
 import { LOCALES, gotoHome, isSameOrigin } from './helpers'
@@ -134,7 +134,7 @@ test.describe('关键静态资源可访问', () => {
 })
 
 test.describe('语言下拉与音乐按钮', () => {
-  test('语言下拉：点击展开（5 个语言项），点击页面空白处收起', async ({ page }) => {
+  test('语言下拉：点击展开（6 个语言项），点击页面空白处收起', async ({ page }) => {
     await gotoHome(page, '/')
 
     const menu = page.locator('.lang-menu')
@@ -142,8 +142,17 @@ test.describe('语言下拉与音乐按钮', () => {
 
     await page.locator('.lang-trigger').click()
     await expect(menu).toBeVisible()
-    // 语言项数量与 helpers.LOCALES（5 语言）保持一致，新增语言时无需改本断言
+    // 语言项数量与 helpers.LOCALES（6 语言）保持一致，新增语言时无需改本断言
     await expect(menu.locator('.lang-option')).toHaveCount(Object.keys(LOCALES).length)
+    // 语言项名称与顺序固定：简体中文 / 繁體中文 / English / 粵語 / 日本語 / 한국어
+    expect(await menu.locator('.lang-option-name').allInnerTexts()).toEqual([
+      '简体中文',
+      '繁體中文',
+      'English',
+      '粵語',
+      '日本語',
+      '한국어'
+    ])
 
     // 点击页面左上角空白区域 → 外部点击收起
     await page.mouse.click(8, 8)

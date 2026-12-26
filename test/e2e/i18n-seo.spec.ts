@@ -3,7 +3,7 @@
  *
  * 覆盖点
  *  - SEO meta 实渲染：<title> / meta description / canonical / hreflang / og:locale / html lang
- *  - 语言前缀路由：/（zh-CN 无前缀）、/en、/zh-Hant、/ja、/ko 五语 SSR 直出校验（prefix_except_default）
+ *  - 语言前缀路由：/（zh-CN 无前缀）、/zh-Hant、/en、/zh-HK、/ja、/ko 六语 SSR 直出校验（prefix_except_default）
  *  - 语言切换交互：点击语言菜单后 URL 落到前缀路由、标题与页面文案随之切换
  *  - 站点地图/robots 可达性（SEO 基础件）
  */
@@ -23,13 +23,18 @@ test.describe('SEO meta 实渲染', () => {
     expect(head.canonical).toBe(`${SITE_ORIGIN}/`)
     expect(head.ogLocale?.replace('-', '_')).toBe('zh_CN')
 
-    // hreflang：5 语言 + x-default
+    // hreflang：6 语言 + x-default
     const langs = head.hreflangs.map((h) => h.hreflang)
-    expect(langs).toEqual(expect.arrayContaining(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko', 'x-default']))
+    expect(langs).toEqual(
+      expect.arrayContaining(['zh-CN', 'zh-Hant', 'en', 'zh-HK', 'ja', 'ko', 'x-default'])
+    )
+    expect(langs).toHaveLength(7)
     const en = head.hreflangs.find((h) => h.hreflang === 'en')
     expect(en?.href).toBe(`${SITE_ORIGIN}/en`)
     const hant = head.hreflangs.find((h) => h.hreflang === 'zh-Hant')
     expect(hant?.href).toBe(`${SITE_ORIGIN}/zh-Hant`)
+    const hk = head.hreflangs.find((h) => h.hreflang === 'zh-HK')
+    expect(hk?.href).toBe(`${SITE_ORIGIN}/zh-HK`)
     const ja = head.hreflangs.find((h) => h.hreflang === 'ja')
     expect(ja?.href).toBe(`${SITE_ORIGIN}/ja`)
     const ko = head.hreflangs.find((h) => h.hreflang === 'ko')
@@ -52,6 +57,16 @@ test.describe('SEO meta 实渲染', () => {
     expect(head.htmlLang).toBe('zh-Hant')
     expect(head.title).toBe(LOCALES['zh-Hant'].title)
     expect(head.canonical).toBe(`${SITE_ORIGIN}/zh-Hant`)
+  })
+
+  test('/zh-HK 前缀路由：粤语标题、canonical 与 og:locale 正确', async ({ page }) => {
+    await gotoHome(page, '/zh-HK')
+    const head = await readHead(page)
+
+    expect(head.htmlLang).toBe('zh-HK')
+    expect(head.title).toBe(LOCALES['zh-HK'].title)
+    expect(head.canonical).toBe(`${SITE_ORIGIN}/zh-HK`)
+    expect(head.ogLocale).toBe('zh_HK')
   })
 
   test('/ja 与 /ko 前缀路由：日语、韩语标题与 canonical 正确', async ({ page }) => {

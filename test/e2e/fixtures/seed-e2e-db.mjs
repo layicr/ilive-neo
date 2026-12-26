@@ -26,12 +26,19 @@ const url = 'file:' + dbFile.replace(/\\/g, '/')
 
 const client = createClient({ url })
 
-/** 多语言 JSON 简写 · i18n JSON shorthand */
-const i18n = (zh, en, hant, ja, ko) =>
-  JSON.stringify({ 'zh-CN': zh, en, 'zh-Hant': hant ?? zh, ja: ja ?? en, ko: ko ?? en })
+/** 多语言 JSON 简写（zh-HK 缺省沿用繁体）· i18n JSON shorthand (zh-HK defaults to zh-Hant) */
+const i18n = (zh, en, hant, ja, ko, hk) =>
+  JSON.stringify({
+    'zh-CN': zh,
+    'zh-Hant': hant ?? zh,
+    en,
+    'zh-HK': hk ?? hant ?? zh,
+    ja: ja ?? en,
+    ko: ko ?? en
+  })
 /** 数组型多语言 JSON（tags）· array-shaped i18n JSON */
-const i18nArr = (zh, en, hant) =>
-  JSON.stringify({ 'zh-CN': zh, en, 'zh-Hant': hant ?? zh, ja: [en], ko: [en] })
+const i18nArr = (zh, en, hant, hk) =>
+  JSON.stringify({ 'zh-CN': zh, 'zh-Hant': hant ?? zh, en, 'zh-HK': hk ?? hant ?? zh, ja: [en], ko: [en] })
 
 const XSS_DESC = '<b>经典现场</b><script>window.__xssDesc = 1</script><img src=x onerror="window.__xssDesc2 = 1">'
 const XSS_NAME = '经典演唱会</script><script>window.__xssJsonLd = 1</script>'
@@ -56,11 +63,11 @@ async function main() {
   // 1) schema（幂等，含站点 SEO / 站点设置 / 友情链接种子）
   await client.executeMultiple(SCHEMA)
 
-  // 1b) 覆盖站点 SEO 为最新 5 语言种子（旧 fixture 库 INSERT OR IGNORE 不会更新已存在行）
+  // 1b) 覆盖站点 SEO 为最新 6 语言种子（旧 fixture 库 INSERT OR IGNORE 不会更新已存在行）
   for (const [key, value] of [
-    ['site_title', i18n('Layicr演唱会足迹', 'Layicr Concert Journey', 'Layicr演唱會足跡', 'Layicr コンサートの足跡', 'Layicr 콘서트 발자취')],
-    ['site_description', i18n('Layicr的个人演唱会足迹记录网站。', "Layicr's personal concert journey site.", 'Layicr 的個人演唱會足跡記錄網站。', 'Layicr の個人コンサートの足跡を記録するサイト。', 'Layicr의 개인 콘서트 발자취 기록 사이트.')],
-    ['keywords', i18n('演唱会足迹,演唱会记录', 'concert journey,concert record', '演唱會足跡,演唱會記錄', 'コンサートの足跡,コンサート記録', '콘서트 발자취,콘서트 기록')]
+    ['site_title', i18n('Layicr演唱会足迹', 'Layicr Concert Journey', 'Layicr演唱會足跡', 'Layicr コンサートの足跡', 'Layicr 콘서트 발자취', 'Layicr演唱會足跡')],
+    ['site_description', i18n('Layicr的个人演唱会足迹记录网站。', "Layicr's personal concert journey site.", 'Layicr 的個人演唱會足跡記錄網站。', 'Layicr の個人コンサートの足跡を記録するサイト。', 'Layicr의 개인 콘서트 발자취 기록 사이트.', 'Layicr 嘅個人演唱會足跡記錄網站。')],
+    ['keywords', i18n('演唱会足迹,演唱会记录', 'concert journey,concert record', '演唱會足跡,演唱會記錄', 'コンサートの足跡,コンサート記録', '콘서트 발자취,콘서트 기록', '演唱會足跡,演唱會記錄')]
   ]) {
     await client.execute({
       sql: 'INSERT INTO site_seo_i18n (key, value_i18n) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value_i18n = excluded.value_i18n',

@@ -1,8 +1,8 @@
 const BASE = 'http://localhost:3000'
 const BASE2 = 'http://localhost:3001'
-// 站点语言：zh-CN（默认无前缀）/ en / zh-Hant（与 server/lib/locales.ts 一致）
-// Site locales: zh-CN (default, no prefix) / en / zh-Hant (same as server/lib/locales.ts)
-const paths = ['/', '/en', '/zh-Hant']
+// 站点语言：zh-CN（默认无前缀）/ zh-Hant / en / zh-HK / ja / ko（与 server/lib/locales.ts 一致）
+// Site locales: zh-CN (default, no prefix) / zh-Hant / en / zh-HK / ja / ko (same as server/lib/locales.ts)
+const paths = ['/', '/zh-Hant', '/en', '/zh-HK', '/ja', '/ko']
 
 async function check(base) {
   for (const p of paths) {

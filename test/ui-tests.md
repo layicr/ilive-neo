@@ -8,7 +8,7 @@
 |------|------|----------|
 | UI-001 首屏无闪屏 | 刷新首页，观察统计卡片区 | SSR 预取生效，统计卡片直接显示真实数字，不出现「Loading...」停留 |
 | UI-002 统计卡片数值 | 查看页头统计区 | 与 `/api/data` 的 `stats` 一致：`totalConcerts` / `totalArtists`（歌手 + 团队成员并集去重）/ `totalCities`；数值以当前库为准，不硬编码 |
-| UI-003 页面标题 | 查看浏览器标签页 | 标题与描述随语言显示对应文案（zh-CN / en / zh-Hant / ja / ko 五套；zh 默认） |
+| UI-003 页面标题 | 查看浏览器标签页 | 标题与描述随语言显示对应文案（zh-CN / zh-Hant / en / zh-HK / ja / ko 六套；zh-CN 默认无前缀） |
 
 ## 2. 时间轴
 
@@ -84,9 +84,9 @@
 
 | 用例 | 步骤 | 预期结果 |
 |------|------|----------|
-| UI-024 全站切换 | 依次切换到 en / zh-Hant | 页脚、模态框标题、票根标题、角色列表、许愿墙、专辑文案等全部随语言切换；URL 前缀随语言变化（`/en`、`/zh-Hant`，zh 无前缀）；无需重新请求（零请求） |
+| UI-024 全站切换 | 依次切换到 zh-Hant / en / zh-HK | 页脚、模态框标题、票根标题、角色列表、许愿墙、专辑文案等全部随语言切换；URL 前缀随语言变化（`/zh-Hant`、`/en`、`/zh-HK`，zh-CN 无前缀）；无需重新请求（零请求） |
 | UI-025 音乐源切换 | 切换语言 | 背景音乐源随语言切换 |
-| UI-025b 直达链接 | 直接访问 `/en`、`/zh-Hant` | 首屏即以目标语言 SSR 渲染（文案与 `<html lang>` 一致），无需手动切换 |
+| UI-025b 直达链接 | 直接访问 `/zh-Hant`、`/en`、`/zh-HK` | 首屏即以目标语言 SSR 渲染（文案与 `<html lang>` 一致），无需手动切换 |
 
 ## 12. 背景音乐
 
@@ -119,13 +119,13 @@
 
 | 用例 | 步骤 | 预期结果 |
 |------|------|----------|
-| UI-036 hreflang 完整性 | 查看 `/`、`/en`、`/zh-Hant`、`/ja`、`/ko` 的 `<head>` | 每个页面均输出 5 语言 hreflang（`zh-CN` / `en` / `zh-Hant` / `ja` / `ko`）+ `x-default`，且默认语言 `zh-CN` 的 href 为 `https://ilive.lyc.la/`（无 `/zh` 前缀） |
-| UI-037 html lang / og:locale | 查看各语言页面 head | `<html lang>` 依次为 `zh-CN` / `en` / `zh-Hant`；`og:locale` 为 `zh_CN` / `en` / `zh_Hant`，`og:locale:alternate` 列出其余 2 种语言 |
+| UI-036 hreflang 完整性 | 查看 `/`、`/zh-Hant`、`/en`、`/zh-HK`、`/ja`、`/ko` 的 `<head>` | 每个页面均输出 6 语言 hreflang（`zh-CN` / `zh-Hant` / `en` / `zh-HK` / `ja` / `ko`）+ `x-default`，且默认语言 `zh-CN` 的 href 为 `https://ilive.lyc.la/`（无 `/zh` 前缀） |
+| UI-037 html lang / og:locale | 查看各语言页面 head | `<html lang>` 依次为 `zh-CN` / `zh-Hant` / `en` / `zh-HK` / `ja` / `ko`；`og:locale` 为 `zh_CN` / `zh_Hant` / `en` / `zh_HK` / `ja` / `ko`，`og:locale:alternate` 列出其余 5 种语言 |
 | UI-038 无重复 meta | 查看 head 源码 | title / description / keywords / og:title / og:description / twitter:title / twitter:description 各仅一份（由页面级 `useSeoMeta` 输出），`nuxt.config.ts` 不再硬编码中文文案 |
 | UI-039 PWA manifest | `GET /manifest.webmanifest` | `name` = `Layicr Concert Journey`、`short_name` = `Layicr`（与语言无关的品牌名） |
 | UI-040 描述随语言 | 对比 `/` 与 `/en` 的 `description` | 中文页为中文文案、英文页为英文文案；描述中的艺人串使用该语言的分隔符（中/繁用「、」，英用「, 」） |
-| UI-041 canonical 语言前缀 | 查看 `/`、`/en`、`/zh-Hant` 的 `<link rel="canonical">` | 默认语言为 `https://ilive.lyc.la/`，其余为 `https://ilive.lyc.la/<code>`；各语言 canonical 互不相同（`nuxt.config.ts` 不再硬编码单条 canonical） |
-| UI-042 SEO 文案来自 DB | 修改 `site_seo_i18n` 中 `site_title` 某语言的值后刷新对应语言页 | 页面 `<title>` / `description` / `keywords` 显示 DB 中的值（即 `/api/data` 的 `seo.i18n`），5 语言各自独立 |
+| UI-041 canonical 语言前缀 | 查看 `/`、`/zh-Hant`、`/en`、`/zh-HK`、`/ja`、`/ko` 的 `<link rel="canonical">` | 默认语言为 `https://ilive.lyc.la/`，其余为 `https://ilive.lyc.la/<code>`；各语言 canonical 互不相同（`nuxt.config.ts` 不再硬编码单条 canonical） |
+| UI-042 SEO 文案来自 DB | 修改 `site_seo_i18n` 中 `site_title` 某语言的值后刷新对应语言页 | 页面 `<title>` / `description` / `keywords` 显示 DB 中的值（即 `/api/data` 的 `seo.i18n`），6 语言各自独立（标题 / 关键词粤语与繁体同值，描述 6 语各异） |
 | UI-043 DB 缺失回退 | 清空 `site_settings` / `site_seo_i18n`（或断开 DB）后访问各语言页 | 页面仍输出非空 title / description / keywords（回退到代码默认值与 i18n message），SSR 不报错、`/api/data` 有值则可正常返回 |
 | UI-044 无重复 meta（DB 接入后） | 查看 head 源码 | canonical / hreflang / og:image / description / keywords / twitter:site / author / robots 各仅一份，不因 DB 与代码回退并存而重复输出 |
 
@@ -164,7 +164,7 @@
 
 | 用例 | 步骤 | 预期结果 |
 |------|------|----------|
-| UI-060 五语加载页 | 分别直达 `/`、`/en`、`/zh-Hant`、`/ja`、`/ko` | 品牌小字随语言显示「演唱会足迹 / Live Archive / 演唱會足跡 / Live Archive / Live Archive」；封面与目录同样本地化（ja 目录「目次 / コンサート記録」、ko「목차 / 콘서트 기록」） |
+| UI-060 六语加载页 | 分别直达 `/`、`/zh-Hant`、`/en`、`/zh-HK`、`/ja`、`/ko` | 品牌小字随语言显示「演唱会足迹 / 演唱會足跡 / Live Archive / 演唱會足跡 / Live Archive / Live Archive」；封面与目录同样本地化（ja 目录「目次 / コンサート記録」、ko「목차 / 콘서트 기록」） |
 | UI-061 目录与年份 | 观察左页目录 | 列出全部演唱会，每行日期含 4 位年份（如 `2026.10.31`）；底部无 `tocFoot` 文字 |
 | UI-062 纯自动 | 观察加载页控件 | 无任何按钮 / 跳过提示；保留顶部品牌小字与底部进度条 |
 | UI-063 主题首句 | 观察右页引文 | 引文为该场演唱会当前语言主题的第一句话（无标点短主题取整段），且不跨段 |
@@ -203,19 +203,19 @@
   - 单元测试（vitest run）：6 文件 / 47 用例全部通过（safeHtml 11 / formatWishDate 4 / formatWishTime 5 / config 4 / mappers 12 / localize 11）
   - 注：交互类用例（UI-004~031 模态框/轮播/画廊/音乐等）仍需浏览器手动逐项勾选。
 - 2026-09-12：多语言 SEO 修复验收（i18n-handoff P1/P2，SSR head 自动化抓取）——
-  - [x] UI-003 页面标题/描述：zh / en / zh-Hant / ja / ko 五语言标题与描述均按语言输出
-  - [x] UI-036 hreflang：各语言页面均输出 `zh-CN` / `en` / `zh-Hant` / `ja` / `ko` + `x-default` 共 6 条；默认语言 href 为 `https://ilive.lyc.la/`
-  - [x] UI-037 html lang / og:locale：`zh-CN` / `en` / `zh-Hant` / `ja` / `ko` 与 `zh_CN` / `en` / `zh_Hant` / `ja` / `ko` 逐一对应，`og:locale:alternate` 为其余 4 种语言
+  - [x] UI-003 页面标题/描述：zh-CN / zh-Hant / en / zh-HK / ja / ko 六语言标题与描述均按语言输出
+  - [x] UI-036 hreflang：各语言页面均输出 `zh-CN` / `zh-Hant` / `en` / `zh-HK` / `ja` / `ko` + `x-default` 共 7 条；默认语言 href 为 `https://ilive.lyc.la/`
+  - [x] UI-037 html lang / og:locale：`zh-CN` / `zh-Hant` / `en` / `zh-HK` / `ja` / `ko` 与 `zh_CN` / `zh_Hant` / `en` / `zh_HK` / `ja` / `ko` 逐一对应，`og:locale:alternate` 为其余 5 种语言
   - [x] UI-038 无重复 meta：`nuxt.config.ts` 中文 title/keywords/description/og/twitter 硬编码已清理，仅保留与语言无关的静态 meta
   - [x] UI-039 PWA manifest：`name` = `Layicr Concert Journey`、`short_name` = `Layicr`
   - [ ] UI-040 描述分隔符：待浏览器逐语言比对（单测已覆盖 `ARTIST_DELIMITER` / `DESCRIPTION_TEMPLATES`）
   - 单元测试（vitest run）：7 文件 / 89 用例全部通过（新增 `i18n.test.ts` 23 例）
 - 2026-09-12：SEO 参数数据库化（SEO_DB_MIGRATION.md 实施，SSR head 四场景自动化抓取）——
-  - [x] UI-041 canonical 语言前缀：`/` = `https://ilive.lyc.la/`；`/en` `/zh-Hant` `/ja` `/ko` 各带语言前缀，五语言互不相同
-  - [x] UI-042 SEO 来自 DB：自定义库场景下五语言 title / description / keywords 均取 DB 值（`/api/data` 的 `seo.i18n`）
+  - [x] UI-041 canonical 语言前缀：`/` = `https://ilive.lyc.la/`；`/zh-Hant` `/en` `/zh-HK` `/ja` `/ko` 各带语言前缀，六语言互不相同
+  - [x] UI-042 SEO 来自 DB：自定义库场景下六语言 title / description / keywords 均取 DB 值（`/api/data` 的 `seo.i18n`）
   - [x] UI-043 DB 缺失回退：空值库、DB 不可用两种场景下页面仍输出完整非空 SEO（回退代码默认值与 i18n message），SSR 仍 200
   - [x] UI-044 无重复 meta：canonical 1 / hreflang 6 / og:image 1 / description 1 / keywords 1 / twitter:site 1 / author 1 / robots 1
-  - [x] UI-036 / UI-037：hreflang 仍为 5 语言 + `x-default`，`<html lang>` 与 `og:locale` 正确
+  - [x] UI-036 / UI-037：hreflang 为 6 语言 + `x-default`（共 7 条），`<html lang>` 与 `og:locale` 正确
   - [x] UI-032 扩展：`GET /api/data` 响应新增 `seo` 字段（随同一次请求返回，未新增 API 端点）
   - 单元测试（vitest run）：8 文件 / 106 用例全部通过（新增 `seo-settings.test.ts` 15 例）
 - 2026-09-13：演唱会点赞与热度标记 ——

@@ -1,6 +1,6 @@
 /**
  * 日本語 UI 文案（vue-i18n message） · Japanese UI messages
- * @description 静态 UI 文案，键结构与 zh-CN.ts / en.ts / zh-Hant.ts / ko.ts 保持一致。
+ * @description 静态 UI 文案，键结构与 zh-CN.ts / zh-Hant.ts / en.ts / zh-HK.ts / ko.ts 保持一致。
  */
 
 export default {

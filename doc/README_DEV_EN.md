@@ -20,7 +20,7 @@
 - **Book loader**: the desktop catalog title `.bk-a` changed from a fixed `128px` to a flexible `max-width: 300px`, so long titles are no longer truncated early.
 - **HTML compression**: normalized strong ETag with `If-None-Match` → 304; compressed buffers cached by the **original HTML hash** (deliberately separate from the ETag to avoid cross-user leakage); `Cache-Control: private, no-cache`; `generatedAt` is fixed at process start so hashes stay stable within one process.
 - **Guestbook moderation**: messages and replies are written with `is_approved=0` (pending review); public GET only returns approved content; after a successful message post the form shows a green "Message submitted, pending review" notice.
-- **Tests**: 33 unit files / 488 cases and 10 E2E suites / 80 cases, all passing. See [`../test/README.md`](../test/README.md).
+- **Tests**: 33 unit files / 490 cases and 10 E2E suites / 82 cases, all passing. See [`../test/README.md`](../test/README.md).
 
 ## 1. Project Overview
 
@@ -39,8 +39,8 @@
 Key principles:
 
 - **Data comes entirely from the database API**, with no static data fallback on the frontend. Concerts, cities, and wishes are all fetched from `/api/*`.
-- **Zero-request language switching**: Frontend `useI18n` + `pickLocale` derives from already-fetched **multilingual data** (zh-CN / en / zh-Hant / ja / ko), no additional requests.
-- **Multilingual SEO**: `app/app.vue` uniformly outputs `<html lang>`, 5-language `hreflang` (with `x-default`) and `og:locale` / `og:locale:alternate`; per-page `title` / `description` are emitted by `app/pages/index.vue` per locale.
+- **Zero-request language switching**: Frontend `useI18n` + `pickLocale` derives from already-fetched **multilingual data** (zh-CN / zh-Hant / en / zh-HK / ja / ko), no additional requests.
+- **Multilingual SEO**: `app/app.vue` uniformly outputs `<html lang>`, 6-language `hreflang` (with `x-default`) and `og:locale` / `og:locale:alternate`; per-page `title` / `description` are emitted by `app/pages/index.vue` per locale.
 - **Remote Turso as the authoritative database**: Online (Vercel) connects to the remote database via `NUXT_TURSO_DATABASE_URL=libsql://...`; local development can fall back to `file:` SQLite.
 - **First paint does not depend on external CDNs**: the book-style loader is SSR-emitted with inlined critical CSS, font / icon stylesheets are deferred to `bodyClose`, and dynamic SSR HTML is compressed by a Nitro plugin (see section 11).
 
@@ -53,13 +53,13 @@ Key principles:
 | Framework | Nuxt 4 (`^4.5`), Vue 3 (`^3.5`), Vue Router 5 |
 | Database | Turso / LibSQL (`@libsql/client ^0.17`) |
 | PWA | `@vite-pwa/nuxt` (config-driven Service Worker, `/api/*` NetworkFirst) |
-| Multilingual | `@nuxtjs/i18n` v10 (5 languages: zh-CN / en / zh-Hant / ja / ko, `strategy: prefix_except_default`, default zh has no prefix) |
+| Multilingual | `@nuxtjs/i18n` v10 (6 languages: zh-CN / zh-Hant / en / zh-HK / ja / ko, `strategy: prefix_except_default`, default zh has no prefix) |
 | Language | TypeScript (`strict` enabled, `typeCheck: false` at build time) |
 | Animation | GSAP 3.12.2 (CDN, with SRI) |
 | Styling | `public/css/main.css` (hand-written utilities; Google Fonts `@import` and the legacy spinner removed), Font Awesome 6.4.0 (CDN, loaded at `bodyClose`) |
 | First paint | Full-screen book-style loader (SSR-emitted + inlined critical CSS), Nitro `render:response` dynamic HTML brotli / gzip compression, system font-stack fallback |
 | SEO | Nuxt built-in `useSeoMeta` / `useHead` (multilingual hreflang / og:locale) + static `robots.txt` / `sitemap.xml` |
-| Testing | Vitest (unit tests, happy-dom, **33 files / 488 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 80 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
+| Testing | Vitest (unit tests, happy-dom, **33 files / 490 cases**, incl. songlist/guestbook composable suites) + Playwright (E2E, **10 suites / 82 cases**, desktop / mobile projects + CDP 20 KB/s throttling + zero-download Edge mode) + `verify-seo.mjs` (SSR head validation script) |
 
 ### Core Dependencies (package.json)
 
@@ -94,7 +94,7 @@ ilive_neo/
 │   ├── composables/           # [Core] All interaction logic (Vue composables)
 │   │   ├── useBookLoader.ts   # Book loader timing + poster prefetch (pure TS, fake-timer unit tests)
 │   │   ├── useData.ts         # SSR requests /api/data?lang= per current locale (pass-through when server-localized, else localizeConcert) + like override; localized derivation is written to a request-scoped shared snapshot (app:localized), computed once
-│   │   ├── useI18n.ts         # zh-CN / en / zh-Hant / ja / ko switching (useState lazy initialization)
+│   │   ├── useI18n.ts         # zh-CN / zh-Hant / en / zh-HK / ja / ko switching (useState lazy initialization)
 │   │   ├── useGallery.ts      # Image gallery (lazy-cached localizedConcerts)
 │   │   ├── useSonglist.ts     # Song list modal (bodies are NOT shipped with /api/data; lazy-loaded per concert via GET /api/concerts/:id on click, cached by locale+id, prefetched on hover/focus; the first 5 are prefetched right after page load, the rest warmed up serially at 20s; search debounced 150ms)
 │   │   ├── useTimeline.ts     # Timeline rendering
@@ -120,7 +120,7 @@ ilive_neo/
 │       ├── thumb.ts           # Thumbnail helpers (thumbSrc: .jpg → _thumb.jpg; onThumbError: fall back to the full image)
 │       └── seo.ts             # SEO pure functions (hreflang / og:locale / description templates / serializeJsonLd for XSS-safe JSON-LD)
 ├── i18n/                      # [Root] Locale messages (@nuxtjs/i18n v10 layout, langDir resolves relative to this dir)
-│   └── locales/               # zh-CN.ts · en.ts · zh-Hant.ts · ja.ts · ko.ts (per-language messages, incl. loadingBook five-language loader copy)
+│   └── locales/               # zh-CN.ts · zh-Hant.ts · en.ts · zh-HK.ts · ja.ts · ko.ts (per-language messages, incl. loadingBook six-language loader copy)
 ├── public/                    # Static assets
 │   ├── css/  main.css         # Global styles (Google Fonts @import and legacy spinner removed; first-paint critical CSS parses standalone)
 │   ├── img/  logo.jpg
@@ -161,8 +161,8 @@ ilive_neo/
 │   └── gen-thumbs.mjs         # Recursively generates 600px thumbnails under public/concert/ (_thumb.jpg, idempotent; npm run thumbs)
 ├── verify-seo.mjs · dump-head.mjs · html-head.mjs   # SSR head / SEO validation scripts (run directly via node)
 ├── test/                      # Tests
-│   ├── unit/                  # Vitest unit tests (33 files / 488 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
-│   ├── e2e/                   # Playwright end-to-end tests (10 suites / 80 cases, desktop/mobile projects + fixture DB seed)
+│   ├── unit/                  # Vitest unit tests (33 files / 490 cases; incl. useBookLoader / htmlCompression / useSonglist / useGuestbook)
+│   ├── e2e/                   # Playwright end-to-end tests (10 suites / 82 cases, desktop/mobile projects + fixture DB seed)
 │   │   ├── book-loader.spec.ts   # Loader copy / catalog / theme first sentence / fade-out / narrow viewport
 │   │   └── slow-network.spec.ts  # CDP 20 KB/s throttling, critical path, noscript & HTML compression semantics
 │   ├── ui-tests.md            # UI acceptance checklist (manual + automated; section 18 loader/slow network, section 19 artist archive)
@@ -197,7 +197,7 @@ app/components/*.vue (each block owns its state & lifecycle)
        each calls useData / useAlbumShowcase / useGallery / useTimeline / useGuestbook … as needed
 
 app/app.vue (setup)
-  └─ useHead + useI18n    → Site-wide language SEO: <html lang>, canonical, 5-language hreflang (incl. x-default),
+  └─ useHead + useI18n    → Site-wide language SEO: <html lang>, canonical, 6-language hreflang (incl. x-default),
                             og:locale / og:locale:alternate; language-independent static meta stays in nuxt.config.ts
 ```
 
@@ -206,7 +206,7 @@ Key points:
 - **All `useState`/`useAsyncData` inside composables must be lazy-initialized** (called within the composable function body, never at module level), otherwise SSR throws `instance unavailable`.
 - **Language switching does NOT re-request the API**: `localizedConcerts` and other computed values depend on `currentLanguage`; switching only recalculates frontend-derived values with zero network requests.
 - `app/pages/index.vue` is now a **composition root**: it keeps only page-level SEO / JSON-LD, init orchestration and the body-scroll-lock. Interaction and presentation live in the 19 components under `app/components/`, each calling shared composables **directly** — do **not** pass `open` flags down as props (that creates reactive copies and desyncs from the coordinator's watchers).
-- Site-wide language SEO (`<html lang>` / canonical / 5-language hreflang / `og:locale`) is emitted **once** by `app/app.vue` (it covers every page); `index.vue` no longer re-emits hreflang — its SSR `useHead` only outputs this page's own JSON-LD.
+- Site-wide language SEO (`<html lang>` / canonical / 6-language hreflang / `og:locale`) is emitted **once** by `app/app.vue` (it covers every page); `index.vue` no longer re-emits hreflang — its SSR `useHead` only outputs this page's own JSON-LD.
 - **Localized derivation is shared per request (`app:localized` snapshot in `useData`)**: `localizedConcerts/Cities/Wishes/counts` are written into request-scoped shared state; the first `useData()` instance registers the sync `watch` once, so a locale switch computes **once** instead of "instances × N" times. ⚠️ The dedup flag must live on the **snapshot ref object** (not on `.value`) — if it is stored in a serialized `useState`, the client mis-reads it after hydration as "already registered", never registers the watch, and the localized snapshot stays empty (album area blank / page 500).
 - **Statistic count-up (`app/composables/useCountUp.ts`)**: the displayed value is a `computed` — while not playing it **lazily passes through** the target. Never snapshot the target during setup: `useAsyncData` has not resolved yet at SSR time, so a snapshot yields 0, making the SSR HTML emit 0 and mismatching on hydration. After `onMounted` the next frame resets to 0 and plays (default 5s, easeOutCubic); pass `repeatMs` for periodic replay (120s on the homepage); `prefers-reduced-motion` skips the animation and shows the final value.
 - **Context-safe error toasts (`app/composables/useAppError.ts`)**: vue-i18n's `useI18n()` **throws** `Must be called at the top of a 'setup' function` when there is no component instance. The error-copy resolver is therefore **registered during setup only** and reused afterwards, so `handleError(err, ctx, showUser=true, messageKey)` is safe from watch / event callbacks / global listeners — never resolve i18n directly inside a callback.
@@ -224,7 +224,7 @@ Key points:
 
 ```
 useAsyncData('app-data') → GET /api/data
-  ├─ concerts[]   (multilingual: artist.{zh-CN,en,zh-Hant,ja,ko}, team.{zh-CN,en,zh-Hant,ja,ko} team members, location isomorphic, ...)
+  ├─ concerts[]   (multilingual: artist.{zh-CN,zh-Hant,en,zh-HK,ja,ko}, team.{zh-CN,zh-Hant,en,zh-HK,ja,ko} team members, location isomorphic, ...)
   ├─ cities[]     (name multilingual + icon + concerts count)
   ├─ wishes[]     (content multilingual + likes + liked)
   └─ stats        { totalConcerts, totalArtists (singers ∪ teams, deduped), totalCities }
@@ -257,7 +257,7 @@ The bottom-right floating area of the homepage has two round buttons, both rende
 - **universe link button (cosmos / universe theme)**: Sits right next to the music button. It is a static external link `<a class="music-btn xy-btn" target="_blank" rel="noopener noreferrer" href="http://iliveworld.lyc.la">` that opens `http://iliveworld.lyc.la` in a new tab.
   - The icon is an **inline SVG** (`.xy-icon`, written inside `MusicPlayer.vue`): a gradient rounded-square background (horizontal purple→pink gradient `#C896B2 → #D993A7`, sampled from the design image) plus a white "planet + ring + small stars" graphic (matching the "universe / 宇宙" theme).
   - ⚠️ The `<audio id="bgMusic">` / `<source id="bgMusicSource">` **ids must be kept**: `useMusic`'s `initBgMusic` and the locale-switch source swap both resolve the elements by id.
-  - The hover tooltip text comes from the i18n key `tooltips.universe`, which must be maintained across all five languages (zh-CN / en / zh-Hant / ja / ko).
+  - The hover tooltip text comes from the i18n key `tooltips.universe`, which must be maintained across all six languages (zh-CN / zh-Hant / en / zh-HK / ja / ko).
   - Base styles live in `public/css/main.css` under `.xy-btn` / `.xy-icon` (reusing the `.music-btn` round container and the hover pulse animation).
 
 ### 4.5 Artist Archive Modal
@@ -290,7 +290,7 @@ The bottom-right floating area of the homepage has two round buttons, both rende
 | `guestbook` | Guestbook messages (`nickname` + `email` + `content` + server-collected `browser`/`os`/`user_agent`/`ip` + `is_approved`) |
 | `guestbook_reply` | Guestbook replies (linked to `guestbook_id`; soft delete via `is_approved=2`, validity enforced by the atomic parent check + `nickname` + optional `email` + `content` + server-collected fields + `is_approved`) |
 
-All translatable fields are unified as **`*_i18n` JSON columns**, shaped like `{"zh-CN":"…","en":"…","zh-Hant":"…","ja":"…","ko":"…"}` (parsed by `parseI18n`; `zh-CN` is the base language, missing languages fall back at the UI layer). Existing databases can add `ja`/`ko` data by running `doc/i18n-ja-ko/update-ja-ko.sql` (idempotent `json_set` append, keeping existing language values). `team_i18n` uses the same shape, but each locale value is a member list separated by `、`; a solo artist's value is the artist itself. `location` is split into four segments `country/province/city/venue` and reassembled per language as **`Country · Province · City · Venue`** during mapping (`mappers.ts`'s `joinLocation` / `mapLocationDetail`, empty segments auto-omitted, no cross-language fallback).
+All translatable fields are unified as **`*_i18n` JSON columns**, shaped like `{"zh-CN":"…","zh-Hant":"…","en":"…","zh-HK":"…","ja":"…","ko":"…"}` (parsed by `parseI18n`; `zh-CN` is the base language, missing languages fall back at the UI layer). Existing databases can add `zh-HK` data by running `doc/i18n-zh-hk/update-zh-hk.sql` (idempotent `json_set` append, keeping existing language values). `team_i18n` uses the same shape, but each locale value is a member list separated by `、`; a solo artist's value is the artist itself. `location` is split into four segments `country/province/city/venue` and reassembled per language as **`Country · Province · City · Venue`** during mapping (`mappers.ts`'s `joinLocation` / `mapLocationDetail`, empty segments auto-omitted, no cross-language fallback).
 
 ### 5.2 Initialization
 
@@ -375,9 +375,9 @@ npm run preview    # Preview production build
 node .output/server/index.mjs  # Start the production build directly (use PORT, e.g. $env:PORT='3100')
 npm run generate   # Generate static site (SSG)
 npm run db:seed    # Initialize local empty database (DROP + CREATE, ⚠️ destructive)
-npm run test       # Run unit tests (vitest run, 33 files / 488 cases)
+npm run test       # Run unit tests (vitest run, 33 files / 490 cases)
 npm run test:watch # Run tests in watch mode
-npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 80 cases; seeds the fixture DB and boots an isolated dev server)
+npm run test:e2e   # Run end-to-end tests (Playwright, 10 suites / 82 cases; seeds the fixture DB and boots an isolated dev server)
 npx playwright test --list     # List cases only, to verify suite / case counts
 npm run thumbs     # Generate missing thumbnails under public/concert/ (_thumb.jpg, idempotent; run after adding images)
 ```
@@ -436,13 +436,13 @@ npm run thumbs     # Generate missing thumbnails under public/concert/ (_thumb.j
 ### 9.2 Static Files
 
 - `public/robots.txt`: Allows all crawlers, `Disallow: /api/`, references sitemap.
-- `public/sitemap.xml`: Currently only the default-language homepage (`https://ilive.lyc.la/`, with one `zh-CN` `xhtml:link` alternate). 5-language hreflang is emitted **once** by `app/app.vue` in the page head (it covers every page) and does not depend on the sitemap.
+- `public/sitemap.xml`: Currently only the default-language homepage (`https://ilive.lyc.la/`, with one `zh-CN` `xhtml:link` alternate). 6-language hreflang is emitted **once** by `app/app.vue` in the page head (it covers every page) and does not depend on the sitemap.
 
 ### 9.3 Dynamic Meta Information (`app/pages/index.vue`)
 
-- `useSeoMeta`: Outputs title/description/og/twitter following language; keywords/description dynamically generated from the deduplicated union of database singers and team members (5-language description templates in `app/utils/seo.ts`).
+- `useSeoMeta`: Outputs title/description/og/twitter following language; keywords/description dynamically generated from the deduplicated union of database singers and team members (6-language description templates in `app/utils/seo.ts`).
 - JSON-LD: WebSite + Person + ItemList + MusicEvent (per concert).
-- hreflang / canonical: `zh-CN` / `en` / `zh-Hant` / `ja` / `ko` + `x-default` (default language `zh` href is `https://ilive.lyc.la/`, no `/zh` prefix) — emitted by `app/app.vue` only; pages do not repeat it.
+- hreflang / canonical: `zh-CN` / `zh-Hant` / `en` / `zh-HK` / `ja` / `ko` + `x-default` (default language `zh` href is `https://ilive.lyc.la/`, no `/zh` prefix) — emitted by `app/app.vue` only; pages do not repeat it.
 - `<html lang>` and `og:locale` / `og:locale:alternate`: emitted uniformly by `app/app.vue` (`app/utils/seo.ts`'s `LOCALE_LANG` / `toOgLocale` / `buildHreflangLinks` / `toLocaleUrl` pure functions).
 
 ---
@@ -526,7 +526,7 @@ The ticket modal originally rendered all cards at once in a multi-column Grid, s
 
 - `test/e2e/slow-network.spec.ts`: CDP `Network.emulateNetworkConditions` simulates **20 KB/s down / 500 ms RTT** and asserts the overlay is immediately fixed / full-screen, is not hidden by the 15s failsafe before hydration, and fades normally after bandwidth is restored; it also checks that `<head>` has no blocking external CSS, `noscript` contains `<style>`, and compression semantics (200 br decodable / 404 plain / `q=0` uncompressed / strong ETag + `If-None-Match` → 304 / `Cache-Control: private, no-cache`).
 - The dev server splits Vue dependencies into many module requests; full-time throttling cannot hydrate within the 120 s case timeout → **only the first-paint phase is throttled (~8 s)**, then bandwidth is restored for the hydration / fade-out checks.
-- `test/e2e/book-loader.spec.ts` (9 cases) covers loader copy in five locales, catalog rows / years, theme first sentence, no buttons, progress bar, fade-out, narrow-viewport single-page layout and the desktop catalog title width assertion.
+- `test/e2e/book-loader.spec.ts` (10 cases) covers loader copy in six locales, catalog rows / years, theme first sentence, no buttons, progress bar, fade-out, narrow-viewport single-page layout and the desktop catalog title width assertion.
 - Write isolation: E2E specs share a fixture DB serially. The like rate-limit case now uses a **nonexistent concert id** (the limiter runs before existence validation, so 429 still triggers with zero DB writes), and `ui-structure.spec.ts` reads the current like count from `/api/data` as a dynamic baseline — no order-dependent false failures.
 
 ---

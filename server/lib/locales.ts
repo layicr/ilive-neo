@@ -53,9 +53,10 @@ export const DEFAULT_LOCALE: Locale = 'zh-CN'
  *              `lang` 必须与 app/utils/seo 输出的 hreflang/og:locale 一致（test/unit/i18n.test.ts 有断言）。
  */
 export const LOCALE_DEFINITIONS: readonly LocaleDefinition[] = [
-  { code: 'zh-CN', name: '中文', short: '中文', file: 'zh-CN.ts', lang: 'zh-CN', dateLocale: 'zh-CN', delimiter: '、' },
+  { code: 'zh-CN', name: '简体中文', short: '简体中文', file: 'zh-CN.ts', lang: 'zh-CN', dateLocale: 'zh-CN', delimiter: '、' },
+  { code: 'zh-Hant', name: '繁體中文', short: '繁體中文', file: 'zh-Hant.ts', lang: 'zh-Hant', dateLocale: 'zh-TW', delimiter: '、' },
   { code: 'en', name: 'English', short: 'EN', file: 'en.ts', lang: 'en', dateLocale: 'en-US', delimiter: ', ' },
-  { code: 'zh-Hant', name: '繁體', short: '繁體', file: 'zh-Hant.ts', lang: 'zh-Hant', dateLocale: 'zh-TW', delimiter: '、' },
+  { code: 'zh-HK', name: '粵語', short: '粵語', file: 'zh-HK.ts', lang: 'zh-HK', dateLocale: 'zh-HK', delimiter: '、' },
   { code: 'ja', name: '日本語', short: '日本語', file: 'ja.ts', lang: 'ja', dateLocale: 'ja-JP', delimiter: '、' },
   { code: 'ko', name: '한국어', short: '한국어', file: 'ko.ts', lang: 'ko', dateLocale: 'ko-KR', delimiter: ', ' }
 ]

@@ -2,7 +2,7 @@
  * 多语言 / SEO 单元测试 · i18n & SEO unit tests
  *
  * @description 覆盖 i18n-handoff.md 的 P1-3 / P1-4 / P1-5 / P1-6 / P2-8 验收点：
- *  · 从 nuxt.config.ts 断言 locale 配置（5 语言、BCP-47 lang、默认语言与路由策略）
+ *  · 从 nuxt.config.ts 断言 locale 配置（6 语言、BCP-47 lang、默认语言与路由策略）
  *  · 断言全站 head 已完成「语言相关元信息」清理，且 PWA / 构建相关改动未被回退
  *  · 断言 ~/utils/seo 的 hreflang / og:locale / 多语言描述构造逻辑（纯函数，真实执行）
  *  · 源码级回归：app.vue 输出 htmlAttrs.lang / hreflang / og:locale，index.vue 仅输出 JSON-LD
@@ -81,8 +81,15 @@ const CJK_RE = /[\u3400-\u4DBF\u4E00-\u9FFF]/
 // ==================== i18n 配置 · i18n configuration ====================
 
 describe('i18n 配置（nuxt.config）', () => {
-  it('包含 5 个 locale，code 与顺序符合预期', () => {
-    expect(nuxtConfig.i18n.locales.map((l) => l.code)).toEqual(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko'])
+  it('包含 6 个 locale，code 与顺序符合预期', () => {
+    expect(nuxtConfig.i18n.locales.map((l) => l.code)).toEqual([
+      'zh-CN',
+      'zh-Hant',
+      'en',
+      'zh-HK',
+      'ja',
+      'ko'
+    ])
   })
 
   it('每个 locale 均声明 BCP-47 lang，且与 ~/utils/seo 的 LOCALE_LANG 完全一致', () => {
@@ -98,6 +105,17 @@ describe('i18n 配置（nuxt.config）', () => {
     expect([...SEO_LOCALES]).toEqual(nuxtConfig.i18n.locales.map((l) => l.code))
   })
 
+  it('语言切换器显示名与顺序：简体中文 / 繁體中文 / English / 粵語 / 日本語 / 한국어', () => {
+    expect(nuxtConfig.i18n.locales.map((l) => l.name)).toEqual([
+      '简体中文',
+      '繁體中文',
+      'English',
+      '粵語',
+      '日本語',
+      '한국어'
+    ])
+  })
+
   it('默认语言 / 路由策略 / 回退语言配置正确', () => {
     expect(nuxtConfig.i18n.defaultLocale).toBe('zh-CN')
     expect(nuxtConfig.i18n.strategy).toBe('prefix_except_default')
@@ -109,8 +127,8 @@ describe('i18n 配置（nuxt.config）', () => {
 // ==================== 留言发布成功提示 · Guestbook success feedback ====================
 
 describe('留言发布成功提示', () => {
-  it('五语言均提供待审核成功文案', () => {
-    for (const code of ['zh-CN', 'en', 'zh-Hant', 'ja', 'ko']) {
+  it('六语言均提供待审核成功文案', () => {
+    for (const code of ['zh-CN', 'zh-Hant', 'en', 'zh-HK', 'ja', 'ko']) {
       const source = readFileSync(
         fileURLToPath(new URL(`../../i18n/locales/${code}.ts`, import.meta.url)),
         'utf8'
@@ -186,17 +204,26 @@ describe('全站 head 与 PWA 配置（P1-4 / P2-8 回归）', () => {
 // ==================== hreflang / og:locale 工具 · SEO helpers ====================
 
 describe('hreflang 与 og:locale 工具（~/utils/seo）', () => {
-  it('buildHreflangLinks 输出 5 个语言 + x-default', () => {
+  it('buildHreflangLinks 输出 6 个语言 + x-default', () => {
     const links = buildHreflangLinks()
-    expect(links).toHaveLength(6)
-    expect(links.map((l) => l.hreflang)).toEqual(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko', 'x-default'])
+    expect(links).toHaveLength(7)
+    expect(links.map((l) => l.hreflang)).toEqual([
+      'zh-CN',
+      'zh-Hant',
+      'en',
+      'zh-HK',
+      'ja',
+      'ko',
+      'x-default'
+    ])
   })
 
   it('hreflang 与站点 URL 对应，默认语言无前缀', () => {
     const byHreflang = Object.fromEntries(buildHreflangLinks().map((l) => [l.hreflang, l.href]))
     expect(byHreflang['zh-CN']).toBe(`${SITE_URL}/`)
-    expect(byHreflang['en']).toBe(`${SITE_URL}/en`)
     expect(byHreflang['zh-Hant']).toBe(`${SITE_URL}/zh-Hant`)
+    expect(byHreflang['en']).toBe(`${SITE_URL}/en`)
+    expect(byHreflang['zh-HK']).toBe(`${SITE_URL}/zh-HK`)
     expect(byHreflang['ja']).toBe(`${SITE_URL}/ja`)
     expect(byHreflang['ko']).toBe(`${SITE_URL}/ko`)
     // x-default 指向默认语言（中文）首页
@@ -225,7 +252,7 @@ describe('hreflang 与 og:locale 工具（~/utils/seo）', () => {
 
   it('每个语言都能得到合法的 og:locale', () => {
     const ogLocales = SEO_LOCALES.map((code) => toOgLocale(LOCALE_LANG[code]))
-    expect(ogLocales).toEqual(['zh_CN', 'en', 'zh_Hant', 'ja', 'ko'])
+    expect(ogLocales).toEqual(['zh_CN', 'zh_Hant', 'en', 'zh_HK', 'ja', 'ko'])
     expect(new Set(ogLocales).size).toBe(ogLocales.length)
   })
 
@@ -233,6 +260,7 @@ describe('hreflang 与 og:locale 工具（~/utils/seo）', () => {
     expect(toLocaleUrl('zh-CN')).toBe(`${SITE_URL}/`)
     expect(toLocaleUrl('zh-Hant')).toBe(`${SITE_URL}/zh-Hant`)
     expect(toLocaleUrl('en', 'https://example.com')).toBe('https://example.com/en')
+    expect(toLocaleUrl('zh-HK')).toBe(`${SITE_URL}/zh-HK`)
     expect(toLocaleUrl('ja')).toBe(`${SITE_URL}/ja`)
     expect(toLocaleUrl('ko')).toBe(`${SITE_URL}/ko`)
   })
@@ -250,12 +278,26 @@ describe('hreflang 与 og:locale 工具（~/utils/seo）', () => {
       expect(source).toContain('members:')
     }
   })
+
+  it('粤语 BCP-47 标签与文案文件完整（/zh-HK 前缀）', () => {
+    expect(LOCALE_LANG['zh-HK']).toBe('zh-HK')
+    expect(ARTIST_DELIMITER['zh-HK']).toBe('、')
+    const source = readFileSync(
+      fileURLToPath(new URL('../../i18n/locales/zh-HK.ts', import.meta.url)),
+      'utf8'
+    )
+    expect(source).toContain('loadingBook:')
+    expect(source).toContain('tourMap:')
+    expect(source).toContain('globalSearch:')
+    expect(source).toContain('guestbook:')
+    expect(source).toContain('stories:')
+  })
 })
 
 // ==================== 多语言站点描述（P1-6）====================
 
 describe('多语言站点描述（P1-6）', () => {
-  it('五种语言均有独立描述文案，且互不相同', () => {
+  it('六种语言均有独立描述文案，且互不相同', () => {
     const texts = SEO_LOCALES.map((code) => buildSiteDescription(code, ''))
     expect(texts.every((t) => t.length > 0)).toBe(true)
     expect(new Set(texts).size).toBe(texts.length)
@@ -288,9 +330,10 @@ describe('多语言站点描述（P1-6）', () => {
       expect(DESCRIPTION_TEMPLATES[code]).toBeTruthy()
       expect(ARTIST_DELIMITER[code]).toBeTruthy()
     }
-    // 中文、繁体用顿号，英文用逗号+空格
+    // 中文、繁体、粤语用顿号，英文用逗号+空格
     expect(ARTIST_DELIMITER['zh-CN']).toBe('、')
     expect(ARTIST_DELIMITER['zh-Hant']).toBe('、')
+    expect(ARTIST_DELIMITER['zh-HK']).toBe('、')
     expect(ARTIST_DELIMITER.en).toBe(', ')
   })
 })

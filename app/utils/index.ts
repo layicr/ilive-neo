@@ -117,8 +117,8 @@ export const LOCALES: readonly Locale[] = CONFIG_LOCALES;
 
 /**
  * 多语言回退取词 · Pick localized text with fallback
- * @description 回退链：requested → zh → en → 任意首个非空值 → ''。
- *              保证未翻译语言（zh-Hant）优雅回退到基语言，不出现空白。
+ * @description 回退链：requested → 默认语言 zh-CN → 按 LOCALES 顺序 → ''。
+ *              保证未翻译语言优雅回退到基语言，不出现空白。
  */
 export function pickLocale(text: LocalizedText | null | undefined, locale: Locale): string {
   if (!text) return '';

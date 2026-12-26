@@ -117,6 +117,10 @@ export const DESCRIPTION_TEMPLATES: Record<Locale, { withArtists: string; withou
     withArtists: 'Layicr 的個人演唱會足跡記錄網站，記錄觀看{artists}等歌手演唱會的美好回憶。',
     withoutArtists: 'Layicr 的個人演唱會足跡記錄網站。'
   },
+  'zh-HK': {
+    withArtists: 'Layicr 嘅個人演唱會足跡記錄網站，記錄睇{artists}等歌手演唱會嘅美好回憶。',
+    withoutArtists: 'Layicr 嘅個人演唱會足跡記錄網站。'
+  },
   ja: {
     withArtists: 'Layicr の個人コンサートの足跡を記録するサイト。{artists}をはじめとするアーティストのライブを観た素敵な思い出を綴っています。',
     withoutArtists: 'Layicr の個人コンサートの足跡を記録するサイト。'

@@ -30,7 +30,7 @@ export default defineNuxtConfig({
 
   /**
    * i18n 配置 · Internationalization（vue-i18n via @nuxtjs/i18n）
-   * @description 多语言：中文 zh（默认无前缀）/ 英文 en / 繁体 zh-Hant / 日本語 ja / 한국어 ko。
+   * @description 多语言：简体中文 zh-CN（默认无前缀）/ 繁體中文 zh-Hant / English en / 粵語 zh-HK / 日本語 ja / 한국어 ko。
    *              URL 前缀路由（prefix_except_default）；每个 locale 显式声明 BCP-47 lang，
    *              <html lang> / hreflang / og:locale 由 app/app.vue 统一输出（app.vue 无页面级依赖）；
    *              页面 title/description/og/twitter 由 app/pages/index.vue 的 useSeoMeta 按 locale 输出；
@@ -38,7 +38,7 @@ export default defineNuxtConfig({
    */
   i18n: {
     // 语言定义统一来自 server/lib/locales.ts（单一真源），新增语言只需改那里。
-    // 每个 locale 显式声明 BCP-47 `lang`（zh-CN / en / zh-Hant / ja / ko），
+    // 每个 locale 显式声明 BCP-47 `lang`（zh-CN / zh-Hant / en / zh-HK / ja / ko），
     // app/app.vue 据此输出 <html lang>、hreflang（含 x-default）与 og:locale，
     // 避免默认以 code（zh）作 lang 导致 zh-CN 缺失。
     locales: I18N_LOCALES,

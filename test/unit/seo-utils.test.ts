@@ -82,6 +82,7 @@ describe('toOgLocale / toLocaleUrl / hreflangKey', () => {
   it('BCP-47 → Open Graph 下划线格式', () => {
     expect(toOgLocale('zh-CN')).toBe('zh_CN')
     expect(toOgLocale('zh-Hant')).toBe('zh_Hant')
+    expect(toOgLocale('zh-HK')).toBe('zh_HK')
     expect(toOgLocale('en')).toBe('en')
   })
 
@@ -89,6 +90,7 @@ describe('toOgLocale / toLocaleUrl / hreflangKey', () => {
     expect(toLocaleUrl('zh-CN', 'https://site.test')).toBe('https://site.test/')
     expect(toLocaleUrl('en', 'https://site.test')).toBe('https://site.test/en')
     expect(toLocaleUrl('zh-Hant', 'https://site.test')).toBe('https://site.test/zh-Hant')
+    expect(toLocaleUrl('zh-HK', 'https://site.test')).toBe('https://site.test/zh-HK')
   })
 
   it('hreflangKey 稳定且带语言后缀', () => {
@@ -98,10 +100,18 @@ describe('toOgLocale / toLocaleUrl / hreflangKey', () => {
 })
 
 describe('buildHreflangLinks — hreflang link 列表', () => {
-  it('默认输出 5 语言 + x-default，且 key 唯一（供 unhead 去重）', () => {
+  it('默认输出 6 语言 + x-default，且 key 唯一（供 unhead 去重）', () => {
     const links = buildHreflangLinks(undefined, 'https://site.test')
-    expect(links).toHaveLength(6)
-    expect(links.map((l) => l.hreflang)).toEqual(['zh-CN', 'en', 'zh-Hant', 'ja', 'ko', 'x-default'])
+    expect(links).toHaveLength(7)
+    expect(links.map((l) => l.hreflang)).toEqual([
+      'zh-CN',
+      'zh-Hant',
+      'en',
+      'zh-HK',
+      'ja',
+      'ko',
+      'x-default'
+    ])
     const keys = links.map((l) => l.key)
     expect(new Set(keys).size).toBe(keys.length)
     expect(links.every((l) => l.rel === 'alternate')).toBe(true)
@@ -131,6 +141,7 @@ describe('buildSiteDescription — 站点描述模板', () => {
     expect(buildSiteDescription('zh-CN', '林俊杰')).toContain('林俊杰')
     expect(buildSiteDescription('en', 'JJ Lin')).toContain('JJ Lin')
     expect(buildSiteDescription('zh-Hant', '林俊傑')).toContain('林俊傑')
+    expect(buildSiteDescription('zh-HK', '林俊傑')).toContain('林俊傑')
     expect(buildSiteDescription('ja', 'ジェイ・チョウ')).toContain('ジェイ・チョウ')
     expect(buildSiteDescription('ko', '제이 저우')).toContain('제이 저우')
   })

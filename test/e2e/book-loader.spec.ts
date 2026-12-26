@@ -2,7 +2,7 @@
  * E2E · 书册加载页 · Book-style loader
  *
  * 覆盖点
- *  - 五语文案（zh-CN / en / zh-Hant / ja / ko）、目录行数与日期带年份、tocFoot 已移除
+ *  - 六语文案（zh-CN / zh-Hant / en / zh-HK / ja / ko）、目录行数与日期带年份、tocFoot 已移除
  *  - 纯自动：无任何按钮，保留进度条
  *  - 每页引文取自该场演唱会主题的第一句话
  *  - 数据就绪即淡出，遮罩移除后首页面可见
@@ -17,13 +17,14 @@ import { gotoHome } from './helpers'
 /** 各语言加载页文案基准（与 i18n/locales/*.ts 的 loadingBook 对应） */
 const LOADER_COPY: Record<string, { tail: string; tocKicker: string; tocTitle: string }> = {
   '/': { tail: '演唱会足迹', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
-  '/en': { tail: 'Live Archive', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
   '/zh-Hant': { tail: '演唱會足跡', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
+  '/en': { tail: 'Live Archive', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
+  '/zh-HK': { tail: '演唱會足跡', tocKicker: 'Contents', tocTitle: 'Concert Archive' },
   '/ja': { tail: 'Live Archive', tocKicker: '目次', tocTitle: 'コンサート記録' },
   '/ko': { tail: 'Live Archive', tocKicker: '목차', tocTitle: '콘서트 기록' }
 }
 
-test.describe('书册加载页 · 五语与结构', () => {
+test.describe('书册加载页 · 六语与结构', () => {
   for (const [path, copy] of Object.entries(LOADER_COPY)) {
     test(`${path} 文案、目录与进度条正确`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'commit' })

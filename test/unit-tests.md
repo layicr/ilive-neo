@@ -5,7 +5,7 @@
 > `app/utils/seo.ts`（hreflang / og:locale / 多语言描述）、`server/lib/mappers.ts`（DB 行 → 多语言结构）、
 > `nuxt.config.ts`（i18n / head / PWA 配置）。每类给出去除前端项目后仍可 `node`（vitest）运行的验证脚本。
 
-> ⚠️ 本文件为历史用例存档。**最新口径（33 文件 / 488 用例）以 [`README.md`](./README.md) 为准**；
+> ⚠️ 本文件为历史用例存档。**最新口径（33 文件 / 490 用例）以 [`README.md`](./README.md) 为准**；
 > 下列 UT-N 章节记录 2026-11-07 新增的四组纯函数测试（含 SSR HTML 压缩错误页与 JSON-LD 反逃逸回归）。
 
 ## UT-N 新增纯函数测试（2026-11-07）

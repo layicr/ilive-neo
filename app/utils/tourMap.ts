@@ -37,6 +37,8 @@ interface CityCoord {
   zh: string
   /** 繁体中文名（缺省同简体）· Traditional Chinese name */
   trad?: string
+  /** 粤语名（缺省同繁体 / 简体）· Cantonese name */
+  hk?: string
   /** 英文 / 拼音名（缺省同 zh）· English / pinyin name */
   en?: string
   /** 日语名 · Japanese name */
@@ -127,7 +129,7 @@ export function normalizeCityKey(name: string): string {
 const CITY_LOOKUP: Map<string, [number, number]> = (() => {
   const map = new Map<string, [number, number]>()
   for (const c of CITY_TABLE) {
-    for (const alias of [c.zh, c.trad, c.en, c.ja, c.ko, ...(c.aliases ?? [])]) {
+    for (const alias of [c.zh, c.trad, c.hk, c.en, c.ja, c.ko, ...(c.aliases ?? [])]) {
       if (!alias) continue
       const key = normalizeCityKey(alias)
       if (key && !map.has(key)) map.set(key, c.lonLat)

@@ -4,7 +4,7 @@
  *
  * @description 每个文档会话（整页加载）播放一次：封面 → 演唱会逐页翻阅 → 淡出显示首页面。
  *   · 数据：useData().localizedConcerts（真实 DB 数据，按日期倒序），海报走 thumbSrc() 与首页同 URL
- *   · 文案：i18n/locales/{zh-CN,en,zh-Hant,ja,ko}.ts 的 loadingBook 命名空间；引文为当前语言 theme 首句
+ *   · 文案：i18n/locales/{zh-CN,zh-Hant,en,zh-HK,ja,ko}.ts 的 loadingBook 命名空间；引文为当前语言 theme 首句
  *   · 时序：useBookLoader 统一调度，最短展示 11s（>10s）、数据就绪且过窗口即淡出，13.5s 硬上限兜底
  *   · 一次：SPA 语言切换会重建页面组件，但不再重播遮罩（避免 11s 遮挡交互）
  *   · 预取：翻页逐张预热 + 淡出期间 requestIdleCallback 补齐剩余海报

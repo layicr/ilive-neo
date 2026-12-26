@@ -11,11 +11,12 @@
  */
 import { expect, type Page } from '@playwright/test'
 
-/** 站点支持的语言及其预期 SSR 文案 · locales and their expected SSR copy */
+/** 站点支持的语言及其预期 SSR 文案（顺序同 server/lib/locales.ts）· locales and their expected SSR copy */
 export const LOCALES = {
   'zh-CN': { path: '/', lang: 'zh-CN', title: 'Layicr演唱会足迹' },
-  en: { path: '/en', lang: 'en', title: 'Layicr Concert Journey' },
   'zh-Hant': { path: '/zh-Hant', lang: 'zh-Hant', title: 'Layicr演唱會足跡' },
+  en: { path: '/en', lang: 'en', title: 'Layicr Concert Journey' },
+  'zh-HK': { path: '/zh-HK', lang: 'zh-HK', title: 'Layicr演唱會足跡' },
   ja: { path: '/ja', lang: 'ja', title: 'Layicr コンサートの足跡' },
   ko: { path: '/ko', lang: 'ko', title: 'Layicr 콘서트 발자취' }
 } as const
